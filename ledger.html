@@ -105,7 +105,10 @@ function kws(p){return String(p.kw||p.vendor||"").split(/[,，、\s]+/).filter(B
 // 由 id 取得建立時間（uid 開頭是 Date.now 的 36 進位）
 function tsOf(id){var t=parseInt(String(id||"").slice(0,8),36);return isNaN(t)?0:t}
 // 從工程款支出表匯入、已付金額用「調整」記的（nomatch），只算匯入之後才記的付款，避免重複
-function payRows(p){var K=kws(p);if(!K.length)return[];var t0=p.nomatch?tsOf(p.id)+1000:0;return sorted().filter(function(r){if(t0&&tsOf(r.id)<t0)return false;var t=(r.item||"")+" "+(r.note||"");return K.some(function(k){return t.indexOf(k)>-1})})}
+// 匯入時已付金額用「調整」記的（nomatch）：只算用「記一筆付款」登記、連到這筆應付款的付款
+// （不能用關鍵字比對：本帳裡的舊付款、退款、重新匯入的資料都會被誤算成已付）
+function payRows(p){if(p.nomatch)return sorted().filter(function(r){return r.pay===p.id||(!r.pay&&tsOf(r.id)>tsOf(p.id)+1000&&/尾款/.test(r.item||"")&&kws(p).some(function(k){return(r.item||"").indexOf(k)>-1})&&tsOf(r.id)>Date.UTC(2026,11,4))});
+ var K=kws(p);if(!K.length)return[];return sorted().filter(function(r){if(r.pay&&r.pay!==p.id)return false;var t=(r.item||"")+" "+(r.note||"");return K.some(function(k){return t.indexOf(k)>-1})})}
 function paidOf(p){return payRows(p).reduce(function(s,r){return s+(N(r.exp)?N(r.exp)-feeOf(r):0)-N(r.inc)},0)+N(p.adj)}
 function restOf(p){return p.done?0:N(p.total)-paidOf(p)}
 function payOut(){return(D.pay||[]).reduce(function(s,p){var x=restOf(p);return s+(x>0?x:0)},0)}
@@ -173,7 +176,7 @@ document.body.addEventListener("click",function(e){var t=e.target.closest("butto
  if(t.dataset.ped){ped=JSON.parse(JSON.stringify(D.pay.filter(function(p){return p.id===t.dataset.ped})[0]));render();return}
  if(t.dataset.pop){pop=pop===t.dataset.pop?"":t.dataset.pop;render();return}
  if(t.dataset.pdone){var pd=D.pay.filter(function(p){return p.id===t.dataset.pdone})[0];if(!pd)return;if(!pd.done&&!confirm("把「"+pd.vendor+"」標記為已付清？（尾款會變成 0，不再列入未付）"))return;if(pd.done)delete pd.done;else pd.done=true;save();render();return}
- if(t.dataset.ppay){var pp=D.pay.filter(function(p){return p.id===t.dataset.ppay})[0];tab="l";ed={id:uid(),date:today(),item:pp.vendor+(pp.item?" "+pp.item:"")+" 尾款",subj:D.subj.indexOf("工程")>-1?"工程":D.subj[0],inc:"",exp:String(restOf(pp)),note:"含手續費請加在金額並在備註寫「手續費XX」"};render();return}
+ if(t.dataset.ppay){var pp=D.pay.filter(function(p){return p.id===t.dataset.ppay})[0];tab="l";ed={id:uid(),pay:pp.id,date:today(),item:pp.vendor+(pp.item?" "+pp.item:"")+" 尾款",subj:D.subj.indexOf("工程")>-1?"工程":D.subj[0],inc:"",exp:String(restOf(pp)),note:"含手續費請加在金額並在備註寫「手續費XX」"};render();return}
  if(a==="pnew"){ped={id:uid(),vendor:"",item:"",total:"",kw:"",adj:"",due:"",note:""};render();return}
  if(a==="pno"){ped=null;render();return}
  if(a==="pok"){var okw=ped.kw;["vendor","item","total","kw","adj","due","note"].forEach(function(k){ped[k]=$("p_"+k).value.trim()});if(ped.kw!==okw)delete ped.nomatch;if(!ped.vendor||!N(ped.total)){alert("請填廠商和合約總額");return}ped.total=N(ped.total);
