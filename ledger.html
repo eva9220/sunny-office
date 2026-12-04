@@ -102,17 +102,20 @@ function bUI(){var ms=months(),A=actual(),S=BUDGET_SUBJ.slice();Object.keys(A).f
 // ===== 應付尾款：合約總額 − 收支表中符合關鍵字的付款（扣手續費、加回退款）=====
 function feeOf(r){var m=String(r.note||"").match(/手續費\s*(\d+)/);if(m)return N(m[1]);var x=N(r.exp)%1000;return N(r.exp)>1000&&(x===15||x===30)?x:0}
 function kws(p){return String(p.kw||p.vendor||"").split(/[,，、\s]+/).filter(Boolean)}
-function payRows(p){if(p.nomatch)return[];var K=kws(p);if(!K.length)return[];return sorted().filter(function(r){var t=(r.item||"")+" "+(r.note||"");return K.some(function(k){return t.indexOf(k)>-1})})}
+// 由 id 取得建立時間（uid 開頭是 Date.now 的 36 進位）
+function tsOf(id){var t=parseInt(String(id||"").slice(0,8),36);return isNaN(t)?0:t}
+// 從工程款支出表匯入、已付金額用「調整」記的（nomatch），只算匯入之後才記的付款，避免重複
+function payRows(p){var K=kws(p);if(!K.length)return[];var t0=p.nomatch?tsOf(p.id)+1000:0;return sorted().filter(function(r){if(t0&&tsOf(r.id)<t0)return false;var t=(r.item||"")+" "+(r.note||"");return K.some(function(k){return t.indexOf(k)>-1})})}
 function paidOf(p){return payRows(p).reduce(function(s,r){return s+(N(r.exp)?N(r.exp)-feeOf(r):0)-N(r.inc)},0)+N(p.adj)}
-function restOf(p){return N(p.total)-paidOf(p)}
+function restOf(p){return p.done?0:N(p.total)-paidOf(p)}
 function payOut(){return(D.pay||[]).reduce(function(s,p){var x=restOf(p);return s+(x>0?x:0)},0)}
 function pUI(){D.pay=D.pay||[];var h='<div class="card"><h3>應付尾款</h3><p class="note" style="margin:0 0 6px">輸入合約總額，「已付」會自動加總收支表裡項目或備註含有關鍵字的付款（扣掉手續費、加回退款）。付款時在收支表記一筆，項目寫上廠商名稱就會自動算進去。</p>'+
  '<div class="kv"><span>未付尾款合計</span><b class="big bad">$'+M(payOut())+'</b></div><div class="bar" style="margin-top:8px"><button class="b bl" data-act="pnew">＋ 新增應付款</button><button class="b" data-act="pimp">📤 從 Excel 工程款支出表匯入</button></div></div>';
  if(ped)h+='<div class="fm"><b>'+(D.pay.some(function(p){return p.id===ped.id})?"修改":"新增")+'應付款</b><div class="row2"><div><label>廠商</label><input id="p_vendor" value="'+E(ped.vendor)+'"></div><div><label>項目</label><input id="p_item" placeholder="例如 水電工程" value="'+E(ped.item)+'"></div></div><div class="row2"><div><label>合約總額</label><input id="p_total" type="number" inputmode="numeric" value="'+E(ped.total)+'"></div><div><label>預計付款日（選填）</label><input id="p_due" type="date" value="'+E(ped.due)+'"></div></div><label>對應收支表的關鍵字（多個用逗號分開，空白就用廠商名稱）</label><input id="p_kw" placeholder="例如 吉旺,吳宥" value="'+E(ped.kw)+'"><div class="row2"><div><label>已付調整（選填，例如現金付款或收支表以外的付款）</label><input id="p_adj" type="number" inputmode="numeric" value="'+E(ped.adj)+'"></div><div><label>備註</label><input id="p_note" value="'+E(ped.note)+'"></div></div><div class="bar" style="margin-top:10px"><button class="b g" data-act="pok">儲存</button><button class="b" data-act="pno">取消</button>'+(D.pay.some(function(p){return p.id===ped.id})?'<button class="b" data-act="pdel" style="margin-left:auto">刪除</button>':'')+'</div></div>';
  var P=D.pay.slice().sort(function(a,b){return(restOf(a)<=0)-(restOf(b)<=0)||restOf(b)-restOf(a)});
- h+=P.map(function(p){var rest=restOf(p),R=payRows(p),done=rest<=0;return'<div class="it"><div class="t"><b>'+E(p.vendor)+(p.item?'　'+E(p.item):'')+'</b><span class="amt'+(done?'" style="color:#3f8a5c':'')+'">'+(done?'✅ 已付清':'尾款 $'+M(rest))+'</span></div><small>合約 $'+M(p.total)+' ・ 已付 $'+M(paidOf(p))+'（'+R.length+' 筆'+(N(p.adj)?'，含調整 '+M(p.adj):'')+'）'+(p.due?' ・ 預計 '+E(p.due):'')+(p.note?' ・ '+E(p.note):'')+'</small>'+
+ h+=P.map(function(p){var rest=restOf(p),R=payRows(p),done=rest<=0;return'<div class="it"><div class="t"><b>'+E(p.vendor)+(p.item?'　'+E(p.item):'')+'</b><span class="amt'+(done?'" style="color:#3f8a5c':'')+'">'+(done?(p.done?'✅ 已付清（手動）':'✅ 已付清'):'尾款 $'+M(rest))+'</span></div><small>合約 $'+M(p.total)+' ・ 已付 $'+M(paidOf(p))+'（'+R.length+' 筆'+(N(p.adj)?'，含調整 '+M(p.adj):'')+'）'+(p.due?' ・ 預計 '+E(p.due):'')+(p.note?' ・ '+E(p.note):'')+'</small>'+
   (pop===p.id?'<table class="s" style="margin-top:6px"><tr><th>日期</th><th>項目</th><th class="n">付款</th><th class="n">手續費</th><th class="n">退款</th></tr>'+(R.length?'':'<tr><td colspan="5" class="note" style="white-space:normal">收支表裡還沒有含「'+E(kws(p).join("、"))+'」的付款'+(N(p.adj)?'；已付 $'+M(p.adj)+' 是手動調整的金額':'')+'。</td></tr>')+R.map(function(r){return'<tr><td>'+roc(r.date)+'</td><td class="w">'+E(r.item)+(r.note?'<br><small class="note">'+E(r.note)+'</small>':'')+'</td><td class="n">'+(N(r.exp)?M(r.exp):"")+'</td><td class="n">'+(feeOf(r)?M(feeOf(r)):"")+'</td><td class="n in">'+(N(r.inc)?M(r.inc):"")+'</td></tr>'}).join("")+'</table>':'')+
-  '<div class="bar" style="margin:6px 0 0">'+(done?'':'<button class="b bl" data-ppay="'+p.id+'">💸 記一筆付款</button>')+'<button class="b" data-pop="'+p.id+'">'+(pop===p.id?'收起明細':'付款明細')+'</button><button class="b" data-ped="'+p.id+'">編輯</button></div></div>'}).join("")||'<p class="note" style="text-align:center">還沒有應付款。</p>';
+  '<div class="bar" style="margin:6px 0 0">'+(done?'':'<button class="b bl" data-ppay="'+p.id+'">💸 記一筆付款</button>')+'<button class="b" data-pop="'+p.id+'">'+(pop===p.id?'收起明細':'付款明細')+'</button><button class="b" data-ped="'+p.id+'">編輯</button><button class="b" data-pdone="'+p.id+'">'+(p.done?'↩️ 取消已付清':'✅ 標記已付清')+'</button></div></div>'}).join("")||'<p class="note" style="text-align:center">還沒有應付款。</p>';
  return h}
 async function importPay(f){var sh=await readSheet(f,/工程款/),R=sh.rows,out=[];
  if(!/工程款/.test(sh.name)){alert("找不到「工程款支出表」工作表");return}
@@ -169,6 +172,7 @@ document.body.addEventListener("click",function(e){var t=e.target.closest("butto
  if(t.dataset.ed){ed=JSON.parse(JSON.stringify(D.rows.filter(function(r){return r.id===t.dataset.ed})[0]));render();return}
  if(t.dataset.ped){ped=JSON.parse(JSON.stringify(D.pay.filter(function(p){return p.id===t.dataset.ped})[0]));render();return}
  if(t.dataset.pop){pop=pop===t.dataset.pop?"":t.dataset.pop;render();return}
+ if(t.dataset.pdone){var pd=D.pay.filter(function(p){return p.id===t.dataset.pdone})[0];if(!pd)return;if(!pd.done&&!confirm("把「"+pd.vendor+"」標記為已付清？（尾款會變成 0，不再列入未付）"))return;if(pd.done)delete pd.done;else pd.done=true;save();render();return}
  if(t.dataset.ppay){var pp=D.pay.filter(function(p){return p.id===t.dataset.ppay})[0];tab="l";ed={id:uid(),date:today(),item:pp.vendor+(pp.item?" "+pp.item:"")+" 尾款",subj:D.subj.indexOf("工程")>-1?"工程":D.subj[0],inc:"",exp:String(restOf(pp)),note:"含手續費請加在金額並在備註寫「手續費XX」"};render();return}
  if(a==="pnew"){ped={id:uid(),vendor:"",item:"",total:"",kw:"",adj:"",due:"",note:""};render();return}
  if(a==="pno"){ped=null;render();return}
