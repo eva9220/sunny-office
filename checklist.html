@@ -37,7 +37,10 @@ var E=function(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function roc(d){var m=String(d||"").match(/^(\d{4})-(\d\d)-(\d\d)/);return m?(m[1]-1911)+"/"+m[2]+"/"+m[3]:d||""}
-var T=function(t,n,g){return{id:uid(),t:t,n:n||"",g:g||""}};
+var T=function(t,n,g,due){var o={id:uid(),t:t,n:n||"",g:g||""};if(due)o.due=due;return o};
+// 期限：接受 Excel 日期、2026-12-15、115/12/15、12/15
+function pDue(v){if(v==null||v==="")return"";if(typeof v==="number"&&v>20000){var d=new Date(Date.UTC(1899,11,30)+v*864e5);return d.toISOString().slice(0,10)}var s=String(v).trim(),m=s.match(/^(\d{2,4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);if(m){var y=+m[1];if(y<1000)y+=1911;return y+"-"+String(+m[2]).padStart(2,"0")+"-"+String(+m[3]).padStart(2,"0")}m=s.match(/^(\d{1,2})[\/月](\d{1,2})/);if(m){var t=new Date(),y2=t.getFullYear();if(+m[1]<t.getMonth()+1-6)y2++;return y2+"-"+String(+m[1]).padStart(2,"0")+"-"+String(+m[2]).padStart(2,"0")}return""}
+function dueTag(due){if(!due)return"";var n=Math.round((new Date(due+"T00:00")-new Date(today()+"T00:00"))/864e5),c=n<0?"#c0392b":n<=3?"#c0392b":n<=7?"#b9770e":"#6b7d5a";return'<span style="display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:'+c+'">⏰ 期限 '+E(roc(due))+'（'+(n<0?"已過 "+(-n)+" 天":n===0?"就是今天":"剩 "+n+" 天")+'）</span>'}
 var DEF={todo:[],
  monthly:[
  T("零用金點鈔對帳（每週一次）","在「💰 零用金」→「🪙 點鈔對帳」記錄。現金盒＋中心帳戶裡的零用金一起算。"),
@@ -60,11 +63,11 @@ function render(){if(!D)return;var L=items(),n=L.filter(isDone).length,h='';
  h+='<div class="card">'+(tab==="monthly"?'<div class="bar"><span>月份</span><input type="month" id="mon" value="'+mon+'"></div>':'<h3>待辦事項</h3>')+
   '<div class="note">完成 '+n+' / '+L.length+'</div><div class="prog"><i style="width:'+(L.length?n/L.length*100:0)+'%"></i></div></div>';
  var g="",body="";
- (tab==="todo"?L.slice().sort(function(a,b){return(!!isDone(a))-(!!isDone(b))}):L).forEach(function(it){var d=isDone(it);
+ (tab==="todo"?L.slice().sort(function(a,b){return(!!isDone(a))-(!!isDone(b))||((a.g||"")===(b.g||"")?((a.due||"9")<(b.due||"9")?-1:(a.due||"9")>(b.due||"9")?1:0):0)}):L).forEach(function(it){var d=isDone(it);
   if(tab==="todo"&&it.g!==g&&!d){g=it.g;body+='<div class="grp">'+E(g||"其他")+'</div>'}
-  body+='<div class="it'+(d?' done':'')+'"><input type="checkbox" data-ck="'+it.id+'"'+(d?' checked':'')+'><div class="tx"><b>'+E(it.t)+'</b>'+(it.n?'<small>'+E(it.n)+'</small>':'')+(d?'<span class="ok">✓ '+E(roc(d.at))+(d.by?' '+E(d.by):'')+'</span>':'')+'</div><button class="x" data-del="'+it.id+'">刪除</button></div>'});
+  body+='<div class="it'+(d?' done':'')+'"><input type="checkbox" data-ck="'+it.id+'"'+(d?' checked':'')+'><div class="tx"><b>'+E(it.t)+'</b>'+(it.n?'<small>'+E(it.n)+'</small>':'')+(!d&&it.due?dueTag(it.due):'')+(d?'<span class="ok">✓ '+E(roc(d.at))+(d.by?' '+E(d.by):'')+'</span>':'')+'</div><button class="x" data-del="'+it.id+'">刪除</button></div>'});
  h+='<div class="card">'+(body||'<p class="note">沒有項目。</p>')+
-  (tab==='todo'?'<div class="bar" style="margin-top:8px"><button class="b" data-act="imp">📤 匯入待辦 Excel</button><span class="note">欄位：分類、項目、說明</span></div>':'')+(add?'<div class="fm"><input id="n_t" placeholder="要做的事"><textarea id="n_n" rows="2" placeholder="說明（選填）"></textarea>'+(tab==="todo"?'<input id="n_g" placeholder="分類（例如 零用金、本帳）">':'')+'<div class="bar"><button class="b g" data-act="ok">新增</button><button class="b" data-act="no">取消</button></div></div>':'<div class="bar" style="margin-top:8px"><button class="b" data-act="add">＋ 新增項目</button></div>')+'</div>';
+  (tab==='todo'?'<div class="bar" style="margin-top:8px"><button class="b" data-act="imp">📤 匯入待辦 Excel</button><span class="note">欄位：分類、項目、說明、期限（選填）</span></div>':'')+(add?'<div class="fm"><input id="n_t" placeholder="要做的事"><textarea id="n_n" rows="2" placeholder="說明（選填）"></textarea>'+(tab==="todo"?'<input id="n_g" placeholder="分類（例如 零用金、本帳）"><label class="note" style="display:flex;align-items:center;gap:6px">期限（選填）<input id="n_d" type="date" style="flex:1"></label>':'')+'<div class="bar"><button class="b g" data-act="ok">新增</button><button class="b" data-act="no">取消</button></div></div>':'<div class="bar" style="margin-top:8px"><button class="b" data-act="add">＋ 新增項目</button></div>')+'</div>';
  $("app").innerHTML=h}
 document.body.addEventListener("change",function(e){var t=e.target;
  if(t.id==="mon"){mon=t.value||mon;render();return}
@@ -78,13 +81,13 @@ document.body.addEventListener("click",function(e){var t=e.target.closest("butto
  if(a==="imp"){$("imf").click();return}
  if(a==="add"){add=true;render();$("n_t").focus()}
  else if(a==="no"){add=false;render()}
- else if(a==="ok"){var tt=$("n_t").value.trim();if(!tt)return;items().push(T(tt,$("n_n").value.trim(),$("n_g")?$("n_g").value.trim():""));add=false;save();render()}});
+ else if(a==="ok"){var tt=$("n_t").value.trim();if(!tt)return;items().push(T(tt,$("n_n").value.trim(),$("n_g")?$("n_g").value.trim():"",$("n_d")?$("n_d").value:""));add=false;save();render()}});
 document.body.insertAdjacentHTML("beforeend",'<input type="file" id="imf" accept=".xlsx" hidden>');
 $("imf").addEventListener("change",async function(){var f=this.files[0];this.value="";if(!f)return;try{
  var sh=await readSheet(f,/待辦|清單/),R=sh.rows,hr=-1,col={};for(var r=1;r<R.length&&hr<0;r++){if((R[r]||[]).indexOf("項目")>-1)hr=r}
  if(hr<0){alert("找不到「項目」標題列");return}R[hr].forEach(function(v,c){if(v)col[String(v).trim()]=c});
  var have={};D.todo.forEach(function(x){have[x.t]=1});var nw=[];
- for(var k=hr+1;k<R.length;k++){var x=R[k]||[],t=String(x[col["項目"]]||"").trim();if(!t||have[t])continue;nw.push(T(t,String(x[col["說明"]]||"").trim(),String(x[col["分類"]]||"").trim()));have[t]=1}
+ for(var k=hr+1;k<R.length;k++){var x=R[k]||[],t=String(x[col["項目"]]||"").trim();if(!t||have[t])continue;nw.push(T(t,String(x[col["說明"]]||"").trim(),String(x[col["分類"]]||"").trim(),col["期限"]!=null?pDue(x[col["期限"]]):""));have[t]=1}
  if(!nw.length){alert("沒有新的項目");return}if(!confirm("要匯入 "+nw.length+" 項待辦嗎？"))return;D.todo=D.todo.concat(nw);save();render()
 }catch(x){console.error(x);alert("無法讀取這個檔案："+(x.message||x))}});
 SF.gate(function(u){window.__who=(u&&u.email||"").split("@")[0];

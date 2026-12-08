@@ -89,6 +89,11 @@ async function money(){var P=await docJ("docs_staff_petty"),L=await docJ("docs_s
 
 async function run(){var V=[],CAL=[],MO={};try{V=await visits()}catch(e){console.error(e)}try{CAL=await calendar()}catch(e){console.error(e)}try{MO=await money()}catch(e){console.error(e)}
  var h='<p class="day">今天是 '+T0.getFullYear()+' 年 '+lbl(T0)+'</p>',tm=iso(addD(T0,1)),wk=iso(addD(T0,7));
+ // 有期限的待辦（例如公文）放最上面
+ var DU=(MO.todo||[]).filter(function(x){return x.due}).sort(function(x,y){return x.due<y.due?-1:1}),ND=(MO.todo||[]).filter(function(x){return!x.due});
+ if(DU.length)h+='<div class="card"><h3>⏰ 期限提醒 <a href="checklist.html">待辦清單 ›</a></h3>'+DU.map(function(x){var n=Math.round((new Date(x.due+'T00:00')-new Date(TODAY+'T00:00'))/864e5);return'<div class="it"><span class="tm">'+lbl(new Date(x.due+'T00:00'))+'</span><span class="tx">☐ '+E(x.t)+(x.g?'<span class="tag">'+E(x.g)+'</span>':'')+'<span class="tag'+(n<=3?' r':'')+'">'+(n<0?'已過期 '+(-n)+' 天':n===0?'今天到期':'剩 '+n+' 天')+'</span></span></div>'}).join("")+'</div>';
+ MO.todo=ND;
+ 
  // 參觀
  var vt=V.filter(function(v){return iso(v.d)===TODAY}),vm=V.filter(function(v){return iso(v.d)===tm}),vw=V.filter(function(v){var s=iso(v.d);return s>tm&&s<=wk});
  h+='<div class="card"><h3>📝 參觀預約 <a href="../visit.html">登記表 ›</a></h3>'+
