@@ -58,12 +58,14 @@ function diff(a,b){if(!a||!b||b<a)return null;var m=(b.getFullYear()-a.getFullYe
 function ageTxt(o){if(!o)return"";var y=Math.floor(o.m/12),m=o.m%12;return(y?y+"歲":"")+(m||!y?m+"個月":"")+(o.d?o.d+"天":"")}
 function clsOf(m){for(var k=0;k<CLS.length;k++)if(m>=CLS[k][1]&&m<=CLS[k][2])return CLS[k][0];return""}
 async function visits(){var C=await kv("visit:classes");if(C&&C.length===3)C.forEach(function(c,k){CLS[k][1]=+c[1];CLS[k][2]=+c[2]});
- var out=[],ms=[0,1].map(function(k){var d=new Date(T0.getFullYear(),T0.getMonth()+k,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)});
+ var out=[],ms=[-2,-1,0,1].map(function(k){var d=new Date(T0.getFullYear(),T0.getMonth()+k,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)});
  for(var k=0;k<ms.length;k++){var X=await kv("visit:"+ms[k]);if(!X||!X.rows)continue;var y=+ms[k].slice(0,4);
   X.rows.forEach(function(r,i){if(!r||!(r.p||r.ph||r.c)||!r.vm||!r.vd)return;var d=new Date(y,+r.vm-1,+r.vd);if(isNaN(d))return;
    var b=ad(r.by,r.bm,r.bd),e=ad(r.ey,r.em,r.ed),now=b?(b>T0?"未出生":ageTxt(diff(b,T0))):(r.ag||""),cls="";if(b&&e){var de=diff(b,e);cls=de?clsOf(de.m):""}
    if(!cls)cls=[["k1","嫩芽班"],["k2","花曦班"],["k3","晴空班"]].filter(function(x){return r[x[0]]}).map(function(x){return x[1]}).join("、");
-   out.push({d:d,t:r.vt||"",p:r.p||"",ph:r.ph||"",c:r.c||"",age:now,cls:cls,n:r.n1||""})})}
+   out.push({d:d,t:r.vt||"",p:r.p||"",ph:r.ph||"",c:r.c||"",age:now,cls:cls,n:r.n1||""});
+   // 同一家人的下一次參觀（記在同一列）
+   if(r.nx2&&r.nx2.d){var d2=new Date(r.nx2.d+"T00:00");if(!isNaN(d2))out.push({d:d2,t:r.nx2.t||"",p:r.p||"",ph:r.ph||"",c:r.c||"",age:now,cls:cls,n:"🔁 再次參觀"})}})}
  return out.sort(function(a,b){return a.d-b.d||(a.t<b.t?-1:1)})}
 function vItem(v){return'<div class="it"><span class="tm">'+E(v.t||"未定")+'</span><span class="tx"><b>'+E(v.p||"（未填姓名）")+'</b>'+(v.c?'・'+E(v.c):'')+(v.age?'<span class="tag">'+E(v.age)+'</span>':'')+(v.cls?'<span class="tag">'+E(v.cls)+'</span>':'')+
  '<small>'+(v.ph?'📞 <a class="tel" href="tel:'+E(v.ph.replace(/[^\d+]/g,""))+'">'+E(v.ph)+'</a>':'')+(v.n?'　'+E(v.n):'')+'</small></span></div>'}
