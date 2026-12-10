@@ -66,6 +66,8 @@ textarea{resize:vertical;min-height:70px}
 #sheet .rp .ch2{position:absolute;right:4mm;bottom:3mm;width:26mm;height:26mm}
 #sheet .foot{text-align:center;font-size:10pt;color:#8c857d;margin-top:4mm}
 @media print{@page{size:A4;margin:0}body{background:#fff}header,.ed,.pvhd{display:none!important}.wrap{display:block;padding:0}.pan.pv{border:0;padding:0;background:none}.pvw{overflow:visible}.pvbox{transform:none!important;height:auto!important}#sheet{box-shadow:none;min-height:296mm}}
+#two{display:none}
+@media print{body.two>*{display:none!important}body.two>#two{display:flex!important;width:297mm;height:209mm}#two div{width:148.5mm;height:209mm;display:flex;align-items:center;justify-content:center}#two div+div{border-left:1px dashed #999}#two img{max-width:140mm;max-height:200mm}}
 </style></head><body>
 <header><a href="index.html">← 首頁</a><b>📣 通知單</b></header>
 <div class="wrap">
@@ -85,6 +87,7 @@ textarea{resize:vertical;min-height:70px}
   <label class="f">回條勾選文字</label><input type="text" id="f_ack">
   <label class="f">顏色</label><select id="f_col"><option value="y">🟡 陽光黃</option><option value="g">🟢 森林綠</option><option value="p">🌸 蜜桃粉</option><option value="b">🔵 天空藍</option></select>
   <h3 style="margin-top:14px">輸出</h3>
+  <div class="row"><select id="up" style="padding:8px 10px;border-radius:12px;border:1.5px solid #e6d3a0;font:inherit;background:#fff"><option value="1">一張 A4 印 1 份</option><option value="2">一張 A4 印 2 份（A5，對半裁）</option></select></div>
   <div class="row"><button class="btn p" id="pr">🖨️ 列印</button><button class="btn" id="pdf">📄 下載 PDF</button><button class="btn" id="png">📱 存成圖片（LINE 用）</button></div>
   <div class="st" id="st"></div>
  </div>
@@ -135,13 +138,32 @@ $("nw").onclick=function(){L.push({id:"n"+Date.now(),title:"新的通知",tag:""
 $("cp").onclick=function(){var x=JSON.parse(JSON.stringify(C()));x.id="n"+Date.now();x.title+="（複製）";L.push(x);cur=L.length-1;form();save()};
 $("dl").onclick=function(){if(L.length<2){alert("至少要留一張");return}if(!confirm("刪除「"+C().title+"」？"))return;L.splice(cur,1);cur=0;form();save()};
 function fname(ext){return(C().title||"通知單").replace(/[\\/:*?"<>|]/g,"")+ext}
-$("pr").onclick=function(){if(window.isTouchPrint&&isTouchPrint()){$("pdf").click();return}window.print()};
-$("pdf").onclick=async function(){var b=this;b.disabled=true;$("st").textContent="⏳ 製作 PDF…";try{await mkPdf({el:$("sheet"),name:fname(".pdf"),margin:0,scale:2,ww:1000,css:"#pvb{transform:none!important}#sheet{box-shadow:none!important;min-height:296mm}"});$("st").textContent=""}catch(e){alert("PDF 製作失敗："+(e&&e.message||e))}b.disabled=false};
+function UP(){return $("up").value==="2"}
+$("up").onchange=function(){try{localStorage.setItem("notice_up",this.value)}catch(e){}};
+try{if(localStorage.getItem("notice_up")==="2")$("up").value="2"}catch(e){}
+async function snap(){if(!window.html2canvas)await ld("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+ return html2canvas($("sheet"),{scale:2,backgroundColor:"#fff",windowWidth:1000,onclone:function(d){d.getElementById("pvb").style.transform="none";d.getElementById("sheet").style.boxShadow="none"}})}
+async function twoPdf(){var cv=await snap();if(!window.jspdf)await ld("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+ var doc=new jspdf.jsPDF("l","mm","a4"),u=cv.toDataURL("image/jpeg",.92),r=cv.height/cv.width,w=140.5,h=w*r;if(h>202){h=202;w=h/r}
+ [0,148.5].forEach(function(x){doc.addImage(u,"JPEG",x+(148.5-w)/2,(210-h)/2,w,h)});
+ doc.setLineDashPattern([2,2],0);doc.setDrawColor(160);doc.setLineWidth(.2);doc.line(148.5,4,148.5,206);return doc.output("blob")}
+$("pr").onclick=async function(){if(window.isTouchPrint&&isTouchPrint()){$("pdf").click();return}
+ if(!UP()){window.print();return}
+ var b=this;b.disabled=true;$("st").textContent="⏳ 準備列印…";try{var u=(await snap()).toDataURL("image/png"),t=$("two");
+  if(!t){t=document.createElement("div");t.id="two";document.body.appendChild(t)}
+  t.innerHTML='<div><img src="'+u+'"></div><div><img src="'+u+'"></div>';
+  var ps=document.createElement("style");ps.id="pg2";ps.textContent="@page{size:A4 landscape;margin:0}";document.head.appendChild(ps);document.body.classList.add("two");
+  await Promise.all([].map.call(t.querySelectorAll("img"),function(i){return i.decode?i.decode().catch(function(){}):0}));
+  $("st").textContent="";window.print()}catch(e){alert("列印失敗："+(e&&e.message||e))}
+ b.disabled=false};
+function unTwo(){document.body.classList.remove("two");var x=$("pg2");if(x)x.remove()}
+window.addEventListener("afterprint",function(){setTimeout(unTwo,300)});
+$("pdf").onclick=async function(){var b=this;b.disabled=true;$("st").textContent="⏳ 製作 PDF…";try{if(UP()){await shareOrSave(await twoPdf(),fname("（一張2份）.pdf"),"application/pdf");$("st").textContent="";b.disabled=false;return}await mkPdf({el:$("sheet"),name:fname(".pdf"),margin:0,scale:2,ww:1000,css:"#pvb{transform:none!important}#sheet{box-shadow:none!important;min-height:296mm}"});$("st").textContent=""}catch(e){alert("PDF 製作失敗："+(e&&e.message||e))}b.disabled=false};
 function ld(u){return new Promise(function(r,j){var s=document.createElement("script");s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s)})}
 function saveBlob(bl,name){var u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},3000)}
 async function shareOrSave(bl,name,type){try{var f=new File([bl],name,{type:type});if(window.isTouchPrint&&isTouchPrint()&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}saveBlob(bl,name)}
 $("png").onclick=async function(){var b=this;b.disabled=true;$("st").textContent="⏳ 製作圖片…";try{if(!window.html2canvas)await ld("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
- var cv=await html2canvas($("sheet"),{scale:2,backgroundColor:"#fff",windowWidth:1000,onclone:function(d){d.getElementById("pvb").style.transform="none";d.getElementById("sheet").style.boxShadow="none"}});
+ var cv=await snap();
  var bl=await new Promise(function(r){cv.toBlob(r,"image/png")});await shareOrSave(bl,fname(".png"),"image/png");$("st").textContent=""}catch(e){alert("圖片製作失敗："+(e&&e.message||e))}b.disabled=false};
 form();
 window.__notice={set:function(sf){SF=sf;sf.watchDoc("docs","notice_list",function(d,local){if(local)return;if(d&&d.data){try{var x=JSON.parse(d.data);if(Array.isArray(x)&&x.length){L=x;if(cur>=L.length)cur=0;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)))form()}}catch(e){}}})}};
