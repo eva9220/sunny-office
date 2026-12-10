@@ -105,10 +105,11 @@ function svg(k,w){return'<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/200
 var COL={y:["#f8dc84","#fff6dc","#e3a92f","#a8741a"],g:["#cfe5b4","#f1f8e8","#7fa650","#4f7a35"],p:["#f8cfd0","#fff0f0","#e38c8f","#a24a5c"],b:["#cfe3f2","#eef6fc","#6fa3cf","#35607f"]};
 var DEF=[{id:"n1",title:"延長托育費與逾時費調整通知",tag:"116/1/1 起實施",
  body:"親愛的家長您好：\n配合勞動部公告，116 年 1 月 1 日起基本工資時薪由 196 元調整為 205 元。依本中心托育服務契約，延長托育費及逾時費依「當年度勞動部公告勞工每小時基本工資」計算，因此將隨之調整，特此通知。",
- tbl:[["項目","計算方式","原收費","116/1/1 起"],["延長托育費（每小時）\n事先與中心約定","基本工資時薪","196 元","205 元"],["逾時費（每半小時）\n未約定、17:30 後接回","時薪 × 1.5 ÷ 2","147 元","153 元"],["逾時費（每小時）","時薪 × 1.5","294 元","307 元"]],
+ tbl:[["項目","計算方式","原收費","116/1/1 起"],["延長托育費（每半小時）\n事先與中心約定","時薪 ÷ 2","98 元","102 元"],["逾時費（每半小時）\n未約定、17:30 後接回","時薪 × 1.5 ÷ 2","147 元","153 元"],["逾時費（每小時）","時薪 × 1.5","294 元","307 元"]],
  note:"註：逾時不滿 30 分鐘以半小時計，30 分鐘以上未滿 1 小時以 1 小時計；金額小數點以下不計。",thx:"感謝家長的體諒與配合！",rp:true,ack:"我已了解，116 年 1 月 1 日起延長托育費與逾時費依基本工資時薪調整。",col:"y",c1:"none",c2:"none"}];
 var L=JSON.parse(JSON.stringify(DEF)),cur=0,SF=null,tm=null;
 function C(){return L[cur]}
+function fixOld(){var ch=false;L.forEach(function(n){(n.tbl||[]).forEach(function(r,i){if(i&&/^延長托育費（每小時）/.test(r[0]||"")&&r[1]==="基本工資時薪"&&r[2]==="196 元"&&r[3]==="205 元"){n.tbl[i]=[["延長托育費（每半小時）\n事先與中心約定","時薪 ÷ 2","98 元","102 元"]][0];ch=true}})});return ch}
 function save(){$("st").textContent="儲存中…";clearTimeout(tm);tm=setTimeout(function(){if(SF){SF.set("docs","notice_list",{data:JSON.stringify(L)});$("st").textContent="✓ 已儲存"}else $("st").textContent=""},500)}
 function draw(){var n=C(),c=COL[n.col]||COL.y,s=$("sheet");["--c1","--c2","--c3","--c4"].forEach(function(v,i){s.style.setProperty(v,c[i])});
  var t=(n.tbl||[]).filter(function(r){return r.some(function(x){return String(x).trim()})}),tb="";
@@ -166,7 +167,7 @@ $("png").onclick=async function(){var b=this;b.disabled=true;$("st").textContent
  var cv=await snap();
  var bl=await new Promise(function(r){cv.toBlob(r,"image/png")});await shareOrSave(bl,fname(".png"),"image/png");$("st").textContent=""}catch(e){alert("圖片製作失敗："+(e&&e.message||e))}b.disabled=false};
 form();
-window.__notice={set:function(sf){SF=sf;sf.watchDoc("docs","notice_list",function(d,local){if(local)return;if(d&&d.data){try{var x=JSON.parse(d.data);if(Array.isArray(x)&&x.length){L=x;if(cur>=L.length)cur=0;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)))form()}}catch(e){}}})}};
+window.__notice={set:function(sf){SF=sf;sf.watchDoc("docs","notice_list",function(d,local){if(local)return;if(d&&d.data){try{var x=JSON.parse(d.data);if(Array.isArray(x)&&x.length){L=x;if(fixOld())save();if(cur>=L.length)cur=0;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)))form()}}catch(e){}}})}};
 </script>
 <script type="module">import { SF } from "./cloud.js"; SF.gate(function(){window.__notice.set(SF)});</script>
 </body></html>
