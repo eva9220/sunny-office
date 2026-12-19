@@ -218,7 +218,7 @@ function repPage(r){var V=D.v.filter(function(v){return r.ids.indexOf(v.id)>-1})
 // 收據照片附件頁：每張憑證的照片接在支出表後面
 function phPage(v,ph){if(!ph||!ph.length)return"";return'<div class="pg phpg'+(ph.length===1?' one':'')+'"><div class="phh"><b>附件：憑證 #'+E(v.no)+' 單據照片</b><span>'+E(v.date)+'　'+E(v.items.map(function(i){return i.n}).filter(Boolean).join("、"))+'　$'+M(tot(v))+'</span></div><div class="phs">'+ph.map(function(u){return'<img src="'+u+'">'}).join("")+'</div></div>'}
 async function withPh(L,head){var w=$("pvw");w.innerHTML='<div class="tb"><small>載入收據照片中…</small></div>';w.classList.add("show");var out=head||"";
- for(var i=0;i<L.length;i++){var v=L[i],ph=[];if(v.nph){try{ph=await getPh(v.id)}catch(e){ph=[]}}out+=vPage(v,ph.slice(0,4))+phPage(v,ph.slice(4))}doPrint(out)}
+ for(var i=0;i<L.length;i++){var v=L[i],ph=[];if(v.nph){try{ph=await getPh(v.id)}catch(e){ph=[]}}out+=vPage(v,ph.slice(0,1))+ph.slice(1).map(function(u){return phPage(v,[u])}).join("")}doPrint(out)}
 function doPrint(html){var w=$("pvw");w.innerHTML='<div class="tb"><button class="g" data-pvp="1">🖨️ 列印</button><button data-pvf="1">📄 存成 PDF</button><button data-pvx="1">✕ 關閉</button><small>按「列印」沒有反應時（例如從 LINE 開啟），請按「存成 PDF」再列印</small></div><div class="pages">'+html+'</div>';w.classList.add("show");w.scrollTop=0}
 function ld(u){return new Promise(function(r,j){var s=document.createElement("script");s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s)})}
 async function savePdf(btn){btn.disabled=true;var t=btn.textContent;try{
