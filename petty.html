@@ -55,6 +55,7 @@ table.s{width:100%;border-collapse:collapse;font-size:14px}table.s td,table.s th
 .pg .rc u{display:inline-block;min-width:12mm;border-bottom:1px solid #000;text-decoration:none}
 .pg .hint{text-align:center;font-size:10.5pt;margin:2mm 0 3mm}
 .pg .itm th{background:#ddd;text-align:left}.pg .itm td{height:7.4mm;text-align:left}.pg .itm td.n{text-align:right}
+.pg .itm td.phc{height:auto;padding:2mm}.pg .phin{display:grid;gap:3mm}.pg .phin.n2{grid-template-columns:1fr 1fr}.pg .phin.n3,.pg .phin.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.pg .phin>div{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}.pg .phin img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border:1px solid #999;background:#fff}
 .pg .rc{margin-top:8mm;font-size:11.5pt;line-height:2.2}
 .pg.phpg .phh{font-size:12pt;border-bottom:1px solid #000;padding-bottom:2mm;margin-bottom:4mm;display:flex;justify-content:space-between;gap:4mm}.pg.phpg .phs{display:flex;flex-direction:column;align-items:center;gap:5mm}.pg.phpg img{max-width:100%;max-height:118mm;object-fit:contain;border:1px solid #ccc}.pg.phpg.one img{max-height:240mm}
 .clip{cursor:pointer;text-decoration:underline}
@@ -203,13 +204,13 @@ function setUI(){return'<div class="card"><h3>設定</h3><label class="note">零
 
 // ===== 列印 =====
 function digits(n){var c=Math.round(N(n)*100),s=String(c),cells=9,a=[];for(var i=0;i<cells;i++){var k=s.length-cells+i;a.push(k>=0?s[k]:"")}return a}
-function vPage(v){var d=roc(v.date),c=Math.round(tot(v)*100),s=String(c),cells=[];for(var k=0;k<9;k++){var q=s.length-9+k;cells.push(q>=0?s[q]:"")}
+function vPage(v,ph){ph=ph||[];var d=roc(v.date),c=Math.round(tot(v)*100),s=String(c),cells=[];for(var k=0;k<9;k++){var q=s.length-9+k;cells.push(q>=0?s[q]:"")}
  var first=cells.findIndex(function(x){return x!==""});var rows=v.items.slice();while(rows.length<17)rows.push({});
  var dgTd=cells.map(function(x,k){var cls=(k===0||k===3||k===7)?"bl":"";if(k<first||(k>=7&&x==="0")){cls+=" ln";x=""}return'<td class="'+cls+'">'+x+'</td>'}).join("");
  return'<div class="pg"><h1>臺南市私立初晴之森托嬰中心經費支出表</h1><div class="rd">中華民國<u>'+d[0]+'</u>年<u>'+d[1]+'</u>月<u>'+d[2]+'</u>日</div>'+
  '<table class="dg"><colgroup><col style="width:13%"><col style="width:17%">'+'<col style="width:4.4%">'.repeat(9)+'<col></colgroup><tr><td rowspan="2">編號</td><td rowspan="2">科目</td><td colspan="9">金額總計</td><td rowspan="2">用途類別</td></tr><tr>'+["百","十","萬","千","百","十","元","角","分"].map(function(x,k){return'<td'+((k===0||k===3||k===7)?' class="bl"':'')+'>'+x+"</td>"}).join("")+'</tr><tr class="dv"><td></td><td>'+E(v.subj)+'</td>'+dgTd+'<td>'+E(v.cat||v.items.map(function(i){return i.n}).filter(Boolean).join("、"))+'</td></tr></table>'+
  '<div class="sg"><span>製表:<i>請核章</i></span><span>--出納:<i>請核章</i></span><span>---會計:<i>請核章</i></span><span>--- 主任:<i>請核章</i></span></div><div class="hint">(請浮貼支出單據後請蓋騎縫章)</div>'+
- '<table class="itm"><colgroup><col style="width:30%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col></colgroup><tr><th>項目</th><th>單價</th><th>數量</th><th>金額</th><th>備註</th></tr>'+rows.map(function(i){var a=N(i.p)*N(i.q);return'<tr><td>'+E(i.n)+'</td><td class="n">'+(i.p!==undefined&&i.p!==""?M(i.p):"")+'</td><td class="n">'+E(i.q)+'</td><td class="n">'+(i.n||a?M(a):"")+'</td><td>'+E(i.note)+'</td></tr>'}).join("")+'</table>'+
+ '<div class="itw"><table class="itm"><colgroup><col style="width:30%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col></colgroup><tr><th>項目</th><th>單價</th><th>數量</th><th>金額</th><th>備註</th></tr>'+(ph.length?rows.slice(0,Math.max(1,Math.min(13,v.items.length))):rows).map(function(i){var a=N(i.p)*N(i.q);return'<tr><td>'+E(i.n)+'</td><td class="n">'+(i.p!==undefined&&i.p!==""?M(i.p):"")+'</td><td class="n">'+E(i.q)+'</td><td class="n">'+(i.n||a?M(a):"")+'</td><td>'+E(i.note)+'</td></tr>'}).join("")+(ph.length?(function(h){return'<tr><td colspan="5" class="phc"><div class="phin n'+ph.length+'" style="height:'+h+'mm">'+ph.map(function(u){return'<div><img src="'+u+'"></div>'}).join("")+'</div></td></tr>'})(((17-Math.max(1,Math.min(13,v.items.length)))*7.65-4).toFixed(1)):'')+'</table></div>'+
  '<div class="rc">領款人簽收：<br>領款日期：中華民國<u></u>年<u></u>月<u></u>日</div></div>'}
 function cover(ym){var d=ym?roc(ym+"-01"):["","",""];return'<div class="pg cv"><div>臺南市私立初晴之森托嬰中心<br>原始支出憑證黏貼表<br><span style="font-size:13pt;color:#555">（封面）</span></div><div>中華民國　'+(d[0]||"　　")+'　年　'+(d[1]||"　　")+'　月　　　日</div></div>'}
 function repPage(r){var V=D.v.filter(function(v){return r.ids.indexOf(v.id)>-1}).sort(function(a,b){return(parseInt(a.no,10)||0)-(parseInt(b.no,10)||0)}),d=roc(r.date);
@@ -217,7 +218,7 @@ function repPage(r){var V=D.v.filter(function(v){return r.ids.indexOf(v.id)>-1})
 // 收據照片附件頁：每張憑證的照片接在支出表後面
 function phPage(v,ph){if(!ph||!ph.length)return"";return'<div class="pg phpg'+(ph.length===1?' one':'')+'"><div class="phh"><b>附件：憑證 #'+E(v.no)+' 單據照片</b><span>'+E(v.date)+'　'+E(v.items.map(function(i){return i.n}).filter(Boolean).join("、"))+'　$'+M(tot(v))+'</span></div><div class="phs">'+ph.map(function(u){return'<img src="'+u+'">'}).join("")+'</div></div>'}
 async function withPh(L,head){var w=$("pvw");w.innerHTML='<div class="tb"><small>載入收據照片中…</small></div>';w.classList.add("show");var out=head||"";
- for(var i=0;i<L.length;i++){var v=L[i],ph=[];if(v.nph){try{ph=await getPh(v.id)}catch(e){ph=[]}}out+=vPage(v)+phPage(v,ph)}doPrint(out)}
+ for(var i=0;i<L.length;i++){var v=L[i],ph=[];if(v.nph){try{ph=await getPh(v.id)}catch(e){ph=[]}}out+=vPage(v,ph.slice(0,4))+phPage(v,ph.slice(4))}doPrint(out)}
 function doPrint(html){var w=$("pvw");w.innerHTML='<div class="tb"><button class="g" data-pvp="1">🖨️ 列印</button><button data-pvf="1">📄 存成 PDF</button><button data-pvx="1">✕ 關閉</button><small>按「列印」沒有反應時（例如從 LINE 開啟），請按「存成 PDF」再列印</small></div><div class="pages">'+html+'</div>';w.classList.add("show");w.scrollTop=0}
 function ld(u){return new Promise(function(r,j){var s=document.createElement("script");s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s)})}
 async function savePdf(btn){btn.disabled=true;var t=btn.textContent;try{
