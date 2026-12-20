@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>採買清單｜Sunny Office</title>
+<style>
+:root{--g:#57704f;--g2:#86ab98;--gl:#f3f5ef;--ln:#c9d1c3;--ink:#3f4a3b;--y:#ecc56b;--bad:#c4513e;--blue:#35607f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fbf6ef;color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding-bottom:96px}
+header{position:sticky;top:0;z-index:6;background:#d8a64a;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 12px;display:flex;align-items:center;gap:10px}
+header a,header button{color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:10px;padding:4px 12px;text-decoration:none;font:inherit;font-size:14px;background:none;cursor:pointer;white-space:nowrap;flex:none}
+header b{font-size:18px;flex:1 1 auto;min-width:0;white-space:nowrap}
+#st{font-size:12px;color:#fff;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:#fffdf9;border-radius:20px;padding:12px 14px;margin:0 0 12px;box-shadow:0 4px 0 #eadfd2}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--g);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 small{font-weight:400;color:#8a9284;font-size:13px}
+.hint{font-size:13px;color:#8a9284;margin:6px 0 0}
+.warn{font-size:13px;color:#9a6a2f;background:#fbf3df;border-radius:10px;padding:6px 10px;margin:8px 0 0}
+label{display:flex;flex-direction:column;font-size:12px;color:#7a8473;gap:2px;min-width:0}
+input,select{font:inherit;font-size:15px;color:var(--ink);border:1.5px solid var(--ln);border-radius:10px;padding:6px 8px;background:#fbfcf9;min-width:0;width:100%}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.full{grid-column:1/-1}
+.b{font:inherit;font-size:14px;border:1.5px solid var(--ln);border-radius:99px;padding:6px 14px;background:#fff;color:var(--ink);cursor:pointer}
+.b.g{background:var(--g);border-color:var(--g);color:#fff}
+.wk{width:100%;border-collapse:collapse;font-size:13px}
+.wk td{border-top:1px dashed var(--ln);padding:4px 4px;vertical-align:top}
+.wk td:first-child{white-space:nowrap;font-weight:700;color:var(--g)}
+.wk tr.off td{color:var(--bad)}
+.wk span{color:#8a9284}
+details summary{cursor:pointer;color:var(--g);font-weight:700}
+.tabs{position:sticky;top:52px;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 0;background:#fbf6ef;margin:0 0 4px;scrollbar-width:none}
+.tabs button{flex:none;font:inherit;font-size:14px;border:1.5px solid var(--ln);background:#fff;border-radius:99px;padding:5px 12px;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--g);border-color:var(--g);color:#fff}
+.tabs i{font-style:normal;font-size:12px;margin-left:4px;background:#f8e1dc;color:var(--bad);border-radius:99px;padding:0 6px}
+.tabs i.ok{background:#e4ebe0;color:var(--g)}
+.tabs button.on i{background:#fff}
+.tg{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink);margin:0 0 10px}
+.tg input{width:20px;height:20px;accent-color:var(--g)}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.left{font-size:13px;font-weight:700;color:var(--bad)}.left.ok{color:var(--g)}
+.it{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:2px 8px;padding:10px 0;border-top:1px dashed var(--ln)}
+.it:first-of-type{border-top:0}
+.it>input[type=checkbox]{width:26px;height:26px;margin:2px 0 0;accent-color:var(--g)}
+.nm{font-size:16px;font-weight:700}
+.qty{font-size:17px;font-weight:700;color:var(--blue);text-align:right;white-space:nowrap}
+.qty small{display:block;font-size:11px;font-weight:400;color:#8a9284}
+.use,.tip,.pr{grid-column:2/4}
+.use{font-size:13px;color:#6f6a60}
+.use span{display:inline-block;background:#f6f1e4;border-radius:6px;padding:0 6px;margin:3px 4px 0 0}
+.tip{font-size:13px;color:#9a6a2f}
+.pr{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:13px;color:#7a8473;margin-top:4px}
+.pr label{flex-direction:row;align-items:center;gap:4px;font-size:13px}
+.pr input{width:66px;padding:3px 6px;font-size:15px}
+.pr b{color:var(--ink)}
+.pr .x{border:0;background:none;color:var(--bad);font-size:13px;cursor:pointer;padding:0}
+.it.done .nm,.it.done .qty{text-decoration:line-through;color:#a9a59b}
+.it.done{opacity:.75}
+.empty{text-align:center;color:var(--g);padding:14px 0;font-weight:700}
+.unk li{margin:4px 0;font-size:14px}.unk mark{background:#fbe4c8;border-radius:4px;padding:0 3px}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#fff;border-top:3px solid #d8c48c;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
+.prog{max-width:736px;margin:0 auto 6px;height:6px;background:#eee7d6;border-radius:99px;overflow:hidden}
+.prog div{height:100%;width:0;background:var(--g2);transition:width .3s}
+.fin{max-width:736px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+.fin b{font-size:18px;color:var(--g)}
+.pv{display:none}
+@media print{
+ body{background:#fff;padding:0}header,.tabs,.foot,.tg,.noprint,.pr,details{display:none!important}
+ .card{box-shadow:none;border:1px solid #bbb;break-inside:avoid;margin-bottom:8px}
+ .it{grid-template-columns:22px minmax(0,1fr) auto;padding:5px 0}.it.done{opacity:1}.it.done .nm,.it.done .qty{text-decoration:none;color:inherit}
+ .pv{display:block;font-size:13px;margin:0 0 8px}
+}
+</style></head><body>
+<header><a href="index.html">← Sunny Office</a><b>🧺 採買清單</b><span id="st"></span><button type="button" onclick="window.print()">🖨️ 列印</button></header>
+<main id="app"><p class="hint">載入中…</p></main>
+<div class="foot"><div class="prog"><div id="pg"></div></div><div class="fin"><span id="f1"></span><span id="f2"></span></div></div>
+<script type="module">
+import { SF } from "./cloud.js";
+SF.gate(function(){
+
+var $=function(i){return document.getElementById(i)};
+var E=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")};
+var WK="日一二三四五六";
+function pad(n){return String(n).padStart(2,"0")}
+function iso(y,m,d){return y+"-"+pad(m)+"-"+pad(d)}
+var T=new Date(),TODAY=iso(T.getFullYear(),T.getMonth()+1,T.getDate());
+
+// ===== 攤位 =====
+var STALLS=[["fruit","🍎 水果攤"],["veg","🥬 菜攤"],["meat","🥩 肉攤"],["fish","🐟 魚攤"],["egg","🥚 蛋・豆腐"],["bun","🍞 饅頭麵包"],["dry","🌾 雜貨乾貨"],["home","🏠 先看庫存"]];
+
+// ===== 食材資料 =====
+// kw＝菜名裡的關鍵字；b＝早餐／午餐每位寶寶用量 [7–12個月, 12個月以上]（克；顆、份則是個數）
+// sn＝當點心時的用量（沒寫就用 b 的一半）；unit 斤＝台斤600克；y＝可食比例；per＝一個單位約幾克；price＝參考單價
+var ITEMS=[
+ {k:"apple",n:"蘋果",kw:["蘋果"],s:"fruit",unit:"斤",y:.85,price:70,b:[40,60],sn:[15,15]},
+ {k:"papaya",n:"木瓜",kw:["木瓜"],s:"fruit",unit:"斤",y:.7,price:40,b:[40,60]},
+ {k:"grape",n:"葡萄",kw:["葡萄"],s:"fruit",unit:"斤",y:.9,price:120,b:[40,60],tip:"寶寶吃要去皮去籽、切小塊"},
+ {k:"cherrytom",n:"小番茄",kw:["小番茄"],s:"fruit",unit:"斤",y:.95,price:80,b:[40,60],tip:"切成四等分，避免噎到"},
+ {k:"guava",n:"芭樂",kw:["芭樂"],s:"fruit",unit:"斤",y:.8,price:40,b:[40,60],tip:"7–12個月的要去籽"},
+ {k:"banana",n:"香蕉",kw:["香蕉"],s:"fruit",unit:"斤",y:.65,price:35,b:[40,60],tip:"挑稍微熟、表皮有小黑點的比較好壓泥"},
+ {k:"pear",n:"水梨",kw:["水梨"],s:"fruit",unit:"斤",y:.8,price:70,b:[40,60]},
+ {k:"dragon",n:"火龍果",kw:["火龍果"],s:"fruit",unit:"斤",y:.7,price:50,b:[40,60]},
+ {k:"kiwi",n:"奇異果",kw:["奇異果"],s:"fruit",unit:"斤",y:.85,price:90,b:[40,60]},
+ {k:"orange",n:"柳丁",kw:["柳丁","柳橙"],s:"fruit",unit:"斤",y:.6,price:40,b:[40,60]},
+ {k:"cabbage",n:"高麗菜",kw:["高麗菜"],s:"veg",unit:"斤",y:.85,price:35,b:[15,20],sn:[20,30]},
+ {k:"shiitake",n:"新鮮香菇",kw:["香菇"],s:"veg",unit:"斤",y:.95,price:150,b:[5,8],sn:[8,10]},
+ {k:"enoki",n:"金針菇",kw:["金針菇"],s:"veg",unit:"包",per:200,y:.9,price:15,b:[5,8]},
+ {k:"cauli",n:"白花椰菜",kw:["花椰菜"],s:"veg",unit:"斤",y:.6,price:60,b:[15,20]},
+ {k:"broccoli",n:"青花菜",kw:["青花菜"],s:"veg",unit:"斤",y:.6,price:60,b:[15,20]},
+ {k:"radish",n:"白蘿蔔",kw:["白蘿蔔","蘿蔔"],s:"veg",unit:"斤",y:.85,price:25,b:[15,20]},
+ {k:"carrot",n:"紅蘿蔔",kw:["紅蘿蔔"],s:"veg",unit:"斤",y:.9,price:30,b:[10,15]},
+ {k:"yam",n:"山藥",kw:["山藥"],s:"veg",unit:"斤",y:.85,price:80,b:[15,20],sn:[15,20]},
+ {k:"onion",n:"洋蔥",kw:["洋蔥"],s:"veg",unit:"斤",y:.9,price:30,b:[10,15]},
+ {k:"tomato",n:"番茄",kw:["番茄"],s:"veg",unit:"斤",y:.95,price:50,b:[15,20]},
+ {k:"corn",n:"玉米",kw:["玉米"],s:"veg",unit:"支",per:150,y:1,price:20,b:[10,20]},
+ {k:"potato",n:"地瓜",kw:["地瓜"],s:"veg",unit:"斤",y:.85,price:35,b:[15,20],sn:[30,60]},
+ {k:"qingjiang",n:"青江菜",kw:["青江菜"],s:"veg",unit:"斤",y:.85,price:40,b:[15,20]},
+ {k:"spinach",n:"菠菜",kw:["波菜","菠菜"],s:"veg",unit:"斤",y:.8,price:50,b:[15,20]},
+ {k:"bokchoy",n:"小白菜",kw:["小白菜"],s:"veg",unit:"斤",y:.85,price:40,b:[15,20],tip:"葉菜放不久，週三以後要用的可以中間再補買"},
+ {k:"greens",n:"青菜（當季葉菜）",kw:["青菜"],s:"veg",unit:"斤",y:.85,price:40,b:[15,20]},
+ {k:"pumpkin",n:"南瓜",kw:["南瓜"],s:"veg",unit:"斤",y:.75,price:30,b:[15,20],sn:[25,35],tip:"可以請老闆切一塊就好"},
+ {k:"mpotato",n:"馬鈴薯",kw:["馬鈴薯"],s:"veg",unit:"斤",y:.85,price:40,b:[15,20]},
+ {k:"fungus",n:"新鮮黑木耳",kw:["木耳"],s:"veg",unit:"斤",y:.95,price:80,b:[5,8],sn:[8,10]},
+ {k:"edamame",n:"毛豆仁",kw:["毛豆"],s:"veg",unit:"斤",y:1,price:80,b:[10,15]},
+ {k:"mixed",n:"什錦粥配料（紅蘿蔔、玉米、高麗菜等自選）",kw:["什錦"],s:"veg",unit:"斤",y:.85,price:40,b:[20,30],sn:[20,30],tip:"看冰箱還剩什麼菜可以一起用"},
+ {k:"scallion",n:"青蔥",kw:["香蔥","蔥"],s:"veg",unit:"把",per:100,y:1,price:30,b:[2,3],sn:[2,3],tip:"買菜時常可以請老闆送一點"},
+ {k:"pork",n:"豬絞肉（瘦）",kw:["豬肉"],s:"meat",unit:"斤",y:1,price:120,b:[15,25],sn:[10,10],tip:"請老闆用瘦肉現絞"},
+ {k:"chicken",n:"雞胸肉（或去皮雞腿肉）",kw:["雞肉"],s:"meat",unit:"斤",y:1,price:100,b:[15,25],sn:[10,10],tip:"週四以後要用的可以先分裝冷凍"},
+ {k:"beef",n:"牛絞肉（瘦）",kw:["牛肉"],s:"meat",unit:"斤",y:1,price:300,b:[15,25]},
+ {k:"milkfish",n:"虱目魚肚",kw:["虱目魚"],s:"fish",unit:"斤",y:.9,price:220,b:[15,25],tip:"請魚販幫忙去刺，回去再檢查一次細刺"},
+ {k:"salmon",n:"鮭魚",kw:["鮭魚"],s:"fish",unit:"斤",y:.9,price:350,b:[15,25],tip:"請魚販去皮去刺"},
+ {k:"tofu",n:"嫩豆腐",kw:["豆腐"],s:"egg",unit:"盒",per:300,y:1,price:25,b:[15,25]},
+ {k:"egg",n:"雞蛋",kw:["蛋黃","蛋"],s:"egg",unit:"顆",per:1,y:1,price:8,b:[.5,.5],sn:[.5,.5]},
+ {k:"bun",n:"原味饅頭",kw:["原味饅頭","饅頭"],s:"bun",unit:"顆",per:1,y:1,price:15,b:[1,1],sn:[1,1]},
+ {k:"bun5",n:"五穀饅頭",kw:["五穀饅頭"],s:"bun",unit:"顆",per:1,y:1,price:15,b:[1,1],sn:[1,1]},
+ {k:"bunc",n:"蔓越莓饅頭",kw:["蔓越莓饅頭"],s:"bun",unit:"顆",per:1,y:1,price:18,b:[1,1],sn:[1,1]},
+ {k:"bread",n:"麵包",kw:["麵包"],s:"bun",unit:"個",per:1,y:1,price:25,b:[1,1],sn:[1,1]},
+ {k:"roll",n:"餐包",kw:["餐包"],s:"bun",unit:"個",per:1,y:1,price:10,b:[1,1],sn:[1,1]},
+ {k:"jujube",n:"紅棗",kw:["紅棗"],s:"dry",unit:"包",per:150,y:1,price:80,b:[4,4],sn:[4,4],tip:"記得去籽切碎",stock:1},
+ {k:"goji",n:"枸杞",kw:["枸杞"],s:"dry",unit:"包",per:150,y:1,price:80,b:[2,2],sn:[2,2],stock:1},
+ {k:"redbean",n:"紅豆",kw:["紅豆"],s:"dry",unit:"包",per:600,y:1,price:70,b:[10,15],sn:[10,15],tip:"前一晚要先泡水",stock:1},
+ {k:"mungbean",n:"綠豆",kw:["綠豆"],s:"dry",unit:"包",per:600,y:1,price:60,b:[10,15],sn:[10,15],tip:"前一晚要先泡水",stock:1},
+ {k:"millet",n:"小米",kw:["小米"],s:"dry",unit:"包",per:500,y:1,price:70,b:[10,15],sn:[10,15],stock:1},
+ {k:"oat",n:"燕麥",kw:["燕麥"],s:"dry",unit:"包",per:500,y:1,price:80,b:[5,8],stock:1},
+ {k:"wakame",n:"海帶芽",kw:["海帶芽"],s:"dry",unit:"包",per:50,y:1,price:60,b:[1,1],stock:1},
+ {k:"misua",n:"麵線（寶寶低鈉）",kw:["麵線"],s:"dry",unit:"包",per:300,y:1,price:50,b:[25,25],sn:[25,25],tip:"一般麵線很鹹，選寶寶低鈉的，或煮前先汆燙",stock:1},
+ {k:"pasta",n:"寶寶義大利麵",kw:["義大利麵"],s:"dry",unit:"包",per:500,y:1,price:60,b:[20,40],stock:1},
+ {k:"rice",n:"白米",kw:[],s:"home",unit:"斤",y:1,price:45,b:[20,40],sn:[10,12],tip:"先看米桶還剩多少，不夠才買"}
+];
+var BYK={};ITEMS.forEach(function(x){BYK[x.k]=x});
+var KW=[];ITEMS.forEach(function(x){x.kw.forEach(function(w){KW.push([w,[x.k]])})});
+KW.push(["雙菇",["shiitake","enoki"]]);
+KW.sort(function(a,b){return b[0].length-a[0].length});
+// 菜名裡不是食材的字
+var SKIP=/[粥飯泥肉寶炊原味蒸麵湯燉・／\/、\s（）()]/g;
+function parse(t){var s=String(t||""),hits=[];KW.forEach(function(p){if(s.indexOf(p[0])>-1){p[1].forEach(function(k){if(hits.indexOf(k)<0)hits.push(k)});s=s.split(p[0]).join("・")}});return{hits:hits,left:s.replace(SKIP,"")}}
+
+// ===== 讀入園指南的餐點表（guide:v2 → q[月份]）=====
+function G(){return J("guide:v2",{})}
+function menuOf(mon){var S=G(),Q=S.q||{};if(Q[mon]&&Q[mon].b)return{b:Q[mon].b,h:Q[mon].h||"",own:true};var pk=Object.keys(Q).filter(function(k){return/^\d{4}-\d\d$/.test(k)&&k<mon&&Q[k].b}).sort().pop();return pk?{b:Q[pk].b,h:"",own:false,from:pk}:null}
+function hols(mon,txt){var m=+mon.slice(5),o={};String(txt||"").split(/\r?\n/).forEach(function(l){var x=l.match(/(\d{1,2})\s*[\/月]\s*(\d{1,2})\s*日?[\s　]*(.*)$/);if(x&&+x[1]===m)o[+x[2]]=x[3].trim()||"放假"});return o}
+// 一個月切成週：跟餐點表一樣，第幾週用第 (週次 % 4) 份循環菜單
+function weeksOf(mon){var y=+mon.slice(0,4),m=+mon.slice(5),n=new Date(y,m,0).getDate(),M=menuOf(mon),H=M?hols(mon,M.h):{},wk=-1,last=null,out=[];
+ for(var i=1;i<=n;i++){var w=new Date(y,m-1,i).getDay();if(w<1||w>5)continue;var k=new Date(y,m-1,i-(w-1)).getTime();if(k!==last){wk++;last=k;out.push({mon:mon,wk:wk,c:wk%4,days:[]})}
+  out[out.length-1].days.push({d:i,m:m,w:w,iso:iso(y,m,i),h:H[i]||"",row:M&&M.b[wk%4]?M.b[wk%4][w-1]:null})}
+ out.forEach(function(W){W.key=W.days[0].iso;W.label=W.days[0].m+"/"+W.days[0].d+"（"+WK[W.days[0].w]+"）–"+W.days[W.days.length-1].m+"/"+W.days[W.days.length-1].d+"（"+WK[W.days[W.days.length-1].w]+"）";W.M=M});return out}
+function allWeeks(){var y=T.getFullYear(),m=T.getMonth()+1,L=[];for(var d=-1;d<=1;d++){var mm=m+d,yy=y;if(mm<1){mm+=12;yy--}if(mm>12){mm-=12;yy++}L=L.concat(weeksOf(yy+"-"+pad(mm)))}var off=function(n){var d=new Date(T.getFullYear(),T.getMonth(),T.getDate()+n);return iso(d.getFullYear(),d.getMonth()+1,d.getDate())},lo=off(-14),hi=off(35);return L.filter(function(x){return x.days[x.days.length-1].iso>=lo&&x.days[0].iso<=hi})}
+
+
+// ===== 雲端資料 =====
+var DB={},READY={cfg:0,w:0,g:0},booted=false,wUnsub=null,wKey=null;
+function busy(){var a=document.activeElement;return a&&(a.tagName==="INPUT"&&a.type!=="checkbox"||a.tagName==="SELECT")}
+function refresh(){if(!booted){if(READY.cfg&&READY.w&&READY.g){booted=true;loadAll();render()}return}if(busy())return;loadAll();render()}
+function put(k,obj){DB[k]=JSON.stringify(obj);SF.set("docs",k,{data:DB[k],at:new Date().toISOString()}).then(done)}
+SF.watchDoc("docs","shop_cfg",function(d,pend){if(pend)return;DB.shop_cfg=d&&d.data||null;READY.cfg=1;refresh()},function(){READY.cfg=1;refresh()});
+function watchWeek(key){if(wKey===key)return;wKey=key;if(wUnsub)wUnsub();READY.w=booted?1:0;wUnsub=SF.watchDoc("docs","shop_w_"+key,function(d,pend){if(pend||wKey!==key)return;var s=d&&d.data||null;if(DB["shop_w_"+key]===s&&READY.w){return}DB["shop_w_"+key]=s;READY.w=1;refresh()},function(){READY.w=1;refresh()})}
+// 入園指南的餐點表存在 kv/guide%3Av2（內容切成好幾段 #0、#1…）
+var GENC="guide%3Av2",gN=-1,gParts=[],gUnsubs=[];
+SF.watchDoc("kv",GENC,function(m){var n=m&&m.n||0;if(n===gN)return;gN=n;gUnsubs.forEach(function(u){u()});gUnsubs=[];gParts=new Array(n);if(!n){DB["guide:v2"]=null;READY.g=1;refresh();return}
+ for(var i=0;i<n;i++)(function(i){gUnsubs.push(SF.watchDoc("kv",GENC+"#"+i,function(d){gParts[i]=d&&d.d||"";for(var j=0;j<n;j++)if(gParts[j]==null)return;var s=gParts.join("");if(DB["guide:v2"]===s&&READY.g)return;DB["guide:v2"]=s;READY.g=1;refresh()},function(){gParts[i]="";}))})(i)},function(){READY.g=1;refresh()});
+function boot(){var t=setTimeout(function(){if(!booted){READY.cfg=READY.w=READY.g=1;refresh()}},8000);if(!wKey){WEEKS=allWeeks();var c0=WEEKS.filter(function(x){return x.days[x.days.length-1].iso>=TODAY})[0]||WEEKS[WEEKS.length-1];if(c0)watchWeek(c0.key)}}
+
+// ===== 設定與勾選紀錄（雲端共用）=====
+function J(k,d){try{return JSON.parse(DB[k]||"null")||d}catch(e){return d}}
+var CFG,W,WEEKS,cur,tab="all";
+function loadAll(){CFG=J("shop_cfg",{});if(CFG.nI==null)CFG.nI=4;if(CFG.nT==null)CFG.nT=10;if(CFG.buf==null)CFG.buf=10;CFG.price=CFG.price||{};
+ WEEKS=allWeeks();if(!cur||!WEEKS.some(function(x){return x.key===cur.key}))cur=WEEKS.filter(function(x){return x.days[x.days.length-1].iso>=TODAY})[0]||WEEKS[WEEKS.length-1];else cur=WEEKS.filter(function(x){return x.key===cur.key})[0];
+ watchWeek(cur.key);W=J("shop_w_"+cur.key,{});W.got=W.got||{};W.paid=W.paid||{};W.q=W.q||{};W.extra=W.extra||[];W.only=!!W.only}
+var stt;function done(){$("st").textContent="✓ 已儲存";clearTimeout(stt);stt=setTimeout(function(){$("st").textContent=""},2000)}
+function saveCfg(){put("shop_cfg",CFG)}
+function saveW(){put("shop_w_"+cur.key,W)}
+
+// ===== 計算 =====
+var ROLE=[[0,1,"早"],[2,3,"午"],[4,5,"點"]];
+function calc(){var need={},uses={},unk=[];
+ function add(k,g,lab,dish){need[k]=(need[k]||0)+g;uses[k]=uses[k]||[];var u=uses[k].filter(function(x){return x.lab===lab})[0];if(!u)uses[k].push({lab:lab,dish:[dish]});else if(u.dish.indexOf(dish)<0)u.dish.push(dish)}
+ cur.days.forEach(function(D){if(D.h||!D.row)return;ROLE.forEach(function(R){[0,1].forEach(function(gp){var dish=D.row[R[gp]];if(!dish)return;var n=gp?CFG.nT:CFG.nI;if(!n)return;var P=parse(dish),lab=D.m+"/"+D.d+" "+R[2];
+   P.hits.forEach(function(k){var x=BYK[k],p=R[2]==="點"?(x.sn||[x.b[0]/2,x.b[1]/2]):x.b;add(k,p[gp]*n,lab,dish)});
+   if(R[2]!=="早"&&/粥|飯/.test(dish)){var r=BYK.rice,p=R[2]==="點"?r.sn:r.b;add("rice",p[gp]*n,lab,dish)}
+   if(P.left&&!unk.some(function(u){return u.dish===dish}))unk.push({lab:lab,dish:dish,left:P.left})})})});
+ var L=[];Object.keys(need).forEach(function(k){var x=BYK[k],g=need[k]/x.y*(1+CFG.buf/100),q;if(x.unit==="斤")q=Math.max(.5,Math.ceil(g/600*2)/2);else q=Math.max(1,Math.ceil(g/(x.per||1)));
+  L.push({k:k,x:x,n:x.n,s:x.s,unit:x.unit,g:g,auto:q,uses:uses[k],tip:x.tip,stock:x.stock})});
+ W.extra.forEach(function(e){L.push({k:"x:"+e.id,n:e.n,s:e.s,unit:e.unit||"",auto:+e.q||1,extra:e,uses:[],price0:+e.price||0})});
+ L.forEach(function(it){it.price=it.extra?it.price0:(CFG.price[it.k]!=null?CFG.price[it.k]:it.x.price);it.q=W.q[it.k]!=null?W.q[it.k]:it.auto;it.est=Math.round(it.q*it.price)});
+ var ix=function(z){return z.x?ITEMS.indexOf(z.x):999};L.sort(function(a,b){return ix(a)-ix(b)});
+ return{L:L,unk:unk}}
+function qt(it){var q=it.q;return(it.unit==="斤"?(+q).toString():q)+" "+it.unit}
+
+// ===== 畫面 =====
+function render(){var C=calc(),L=C.L,h="",M=cur.M;
+ h+='<div class="card"><h3>📅 要採買哪一週</h3><select id="wsel">'+WEEKS.map(function(x){return'<option value="'+x.key+'"'+(x===cur?" selected":"")+'>'+E(x.label)+'・第'+(x.c+1)+'週菜單'+(x.days[x.days.length-1].iso<TODAY?'（已過）':'')+'</option>'}).join("")+'</select>'+
+  (!M?'<p class="warn">⚠️ 還沒有餐點表。請先到「入園指南 → 餐點表」填好 4 週循環菜單，這裡就會自動算出要買什麼。</p>':!M.own?'<p class="warn">⚠️ '+E(cur.mon.replace("-","年"))+'月的餐點表還沒建立，先用 '+E(M.from.replace("-","年"))+'月 的循環菜單計算，放假日也還沒算進去。</p>':'')+
+  (M?'<details open style="margin-top:8px"><summary>這週菜單</summary><table class="wk">'+cur.days.map(function(D){var lb=D.m+"/"+D.d+"（"+WK[D.w]+"）";if(D.h)return'<tr class="off"><td>'+lb+'</td><td>放假：'+E(D.h)+'</td></tr>';var r=D.row||[];var two=function(a,b){return a===b?E(a):E(a)+'<span>／</span>'+E(b)};return'<tr><td>'+lb+'</td><td><span>早</span> '+two(r[0],r[1])+'<br><span>午</span> '+two(r[2],r[3])+'<br><span>點</span> '+two(r[4],r[5])+'</td></tr>'}).join("")+'</table></details>':'')+'</div>';
+ h+='<div class="card noprint"><h3>👶 用餐人數 <small>改了會自動重算，所有週共用</small></h3><div class="g3"><label>7–12個月（位）<input type="number" id="nI" min="0" inputmode="numeric" value="'+CFG.nI+'"></label><label>12個月以上（位）<input type="number" id="nT" min="0" inputmode="numeric" value="'+CFG.nT+'"></label><label>多買幾 %<input type="number" id="buf" min="0" inputmode="numeric" value="'+CFG.buf+'"></label></div><p class="hint">數量依每位寶寶的份量估算，已算進去皮去籽的損耗。單價是參考價，改成你常買的價錢就會記住。數量不對可以直接改。</p></div>';
+ if(C.unk.length)h+='<div class="card unk noprint"><h3>⚠️ 這些菜名有認不出來的食材 <small>請自己確認要不要加買</small></h3><ul style="margin:0;padding-left:20px">'+C.unk.map(function(u){return'<li>'+E(u.lab)+'：'+E(u.dish)+'　<mark>'+E(u.left)+'</mark></li>'}).join("")+'</ul></div>';
+ h+='<p class="pv">'+E(cur.label)+'　7–12個月 '+CFG.nI+' 位・12個月以上 '+CFG.nT+' 位</p>';
+ h+='<div class="tabs">'+[["all","📋 全部"]].concat(STALLS).map(function(s){var I=s[0]==="all"?L:L.filter(function(x){return x.s===s[0]});if(!I.length)return"";var l=I.filter(function(x){return!W.got[x.k]}).length;return'<button type="button" data-tab="'+s[0]+'" class="'+(tab===s[0]?"on":"")+'">'+s[1]+'<i class="'+(l?"":"ok")+'">'+(l||"✓")+'</i></button>'}).join("")+'</div>';
+ h+='<label class="tg"><input type="checkbox" id="only"'+(W.only?" checked":"")+'>只看還沒買的</label>';
+ STALLS.forEach(function(s){if(tab!=="all"&&tab!==s[0])return;var I=L.filter(function(x){return x.s===s[0]});if(!I.length)return;var l=I.filter(function(x){return!W.got[x.k]}).length,V=I.filter(function(x){return!W.only||!W.got[x.k]});
+  h+='<div class="card"><div class="sh"><h3>'+s[1]+'</h3><span class="left'+(l?"":" ok")+'">'+(l?"還有 "+l+" 樣沒買":"✓ 這攤買齊了")+'</span></div>';
+  if(!V.length)h+='<div class="empty">🎉 這攤都買好了</div>';
+  V.forEach(function(it){var got=!!W.got[it.k];
+   h+='<div class="it'+(got?" done":"")+'"><input type="checkbox" data-got="'+E(it.k)+'"'+(got?" checked":"")+'><div class="nm">'+E(it.n)+(it.stock?' <small style="font-weight:400;color:#8a9284">（家裡有就不用買）</small>':'')+'</div><div class="qty">'+qt(it)+(it.g&&it.unit!=="顆"&&it.unit!=="個"?'<small>約 '+Math.round(it.g)+' 克</small>':'')+'</div>'+
+    (it.uses.length?'<div class="use">'+it.uses.map(function(u){return'<span>'+E(u.lab)+'・'+E(u.dish.join("／"))+'</span>'}).join("")+'</div>':'')+
+    (it.tip?'<div class="tip">💡 '+E(it.tip)+'</div>':'')+
+    '<div class="pr"><label>數量<input type="number" step="any" inputmode="decimal" data-q="'+E(it.k)+'" value="'+(W.q[it.k]!=null?W.q[it.k]:"")+'" placeholder="'+it.auto+'"></label><label>單價 $<input type="number" inputmode="numeric" data-price="'+E(it.k)+'" value="'+it.price+'"></label><span>預估 <b>$'+it.est+'</b></span><label>實付 $<input type="number" inputmode="numeric" data-paid="'+E(it.k)+'" value="'+(W.paid[it.k]!=null?W.paid[it.k]:"")+'"></label>'+(it.extra?'<button type="button" class="x" data-xdel="'+E(it.extra.id)+'">✕ 刪除</button>':'')+'</div></div>'});
+  h+='</div>'});
+ h+='<div class="card noprint"><h3>➕ 加買其他東西 <small>例如調味料、清潔用品</small></h3><div class="g2"><label class="full">品名<input id="x_n" placeholder="例如：嬰兒米餅"></label><label>攤位<select id="x_s">'+STALLS.map(function(s){return'<option value="'+s[0]+'"'+(s[0]==="dry"?" selected":"")+'>'+s[1]+'</option>'}).join("")+'</select></label><label>單位<input id="x_u" placeholder="包、瓶、斤"></label><label>數量<input id="x_q" type="number" step="any" inputmode="decimal" value="1"></label><label>單價 $<input id="x_p" type="number" inputmode="numeric"></label></div><div style="margin-top:8px"><button type="button" class="b g" id="x_ok">加到清單</button></div></div>';
+ $("app").innerHTML=h;foot(L)}
+
+function foot(L){L=L||calc().L;var n=L.length,d=L.filter(function(x){return W.got[x.k]}).length,tot=L.reduce(function(a,x){return a+x.est},0),paid=L.reduce(function(a,x){return a+(+W.paid[x.k]||0)},0);
+ $("pg").style.width=(n?d/n*100:0)+"%";
+ $("f1").innerHTML='已買 <b>'+d+'</b> / '+n+' 樣'+(d<n?'・<span style="color:var(--bad)">還差 '+(n-d)+' 樣</span>':(n?' 🎉 全部買齊':''));
+ $("f2").innerHTML='預估 $'+tot.toLocaleString()+'・實付 <b>$'+paid.toLocaleString()+'</b>'}
+
+// ===== 操作 =====
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.dataset.tab){tab=t.dataset.tab;render();var tb=document.querySelector(".tabs");if(tb)window.scrollTo({top:tb.getBoundingClientRect().top+window.scrollY-60,behavior:"smooth"});return}
+ if(t.dataset.xdel){var e2=W.extra.filter(function(x){return x.id===t.dataset.xdel})[0];if(!e2||!confirm("刪除「"+e2.n+"」？"))return;W.extra=W.extra.filter(function(x){return x!==e2});delete W.got["x:"+e2.id];delete W.paid["x:"+e2.id];delete W.q["x:"+e2.id];saveW();render();return}
+ if(t.id==="x_ok"){var n=$("x_n").value.trim();if(!n){alert("請填品名");return}W.extra.push({id:Date.now().toString(36),n:n,s:$("x_s").value,unit:$("x_u").value.trim(),q:+$("x_q").value||1,price:+$("x_p").value||0});saveW();render();return}});
+document.addEventListener("change",function(e){var t=e.target,v=t.value;
+ if(t.id==="wsel"){cur=WEEKS.filter(function(x){return x.key===v})[0];loadAll();render();return}
+ if(t.dataset.got){W.got[t.dataset.got]=t.checked;saveW();render();return}
+ if(t.id==="only"){W.only=t.checked;saveW();render();return}
+ if(t.id==="nI"||t.id==="nT"||t.id==="buf"){CFG[t.id]=Math.max(0,+v||0);saveCfg();render();return}
+ if(t.dataset.price){var k=t.dataset.price;if(k.indexOf("x:")===0){var x=W.extra.filter(function(z){return"x:"+z.id===k})[0];if(x)x.price=Math.max(0,+v||0);saveW()}else{CFG.price[k]=Math.max(0,+v||0);saveCfg()}render();return}
+ if(t.dataset.q){if(v==="")delete W.q[t.dataset.q];else W.q[t.dataset.q]=Math.max(0,+v||0);saveW();render();return}
+ if(t.dataset.paid){if(v==="")delete W.paid[t.dataset.paid];else W.paid[t.dataset.paid]=Math.max(0,+v||0);saveW();foot();return}});
+
+
+boot();
+
+
+});
+</script>
+</body></html>
