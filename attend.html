@@ -23,6 +23,7 @@ main{max-width:760px;margin:0 auto;padding:12px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .big{font:inherit;font-size:22px;font-weight:700;border:0;border-radius:22px;padding:22px 0;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .big.in{background:#6f9a85}.big.out{background:#d8a64a}
+.big.br{background:#fff;color:var(--blue);border:2px solid #b9cfdd;font-size:18px;padding:14px 0;box-shadow:0 3px 0 #dde7ee}
 .big:disabled{opacity:.5}
 .msg{margin-top:10px;font-size:15px;text-align:center;min-height:22px;word-break:break-all}
 .msg.ok{color:var(--g)}.msg.bad{color:var(--bad)}
@@ -73,13 +74,13 @@ th{color:#7a8473;font-weight:400;font-size:12px}
 <div class="card clock">
  <div class="d" id="cd"></div><div class="t" id="ct">--:--:--</div>
  <div class="who" id="who"></div>
- <div class="btns"><button class="big in" id="bin">簽到</button><button class="big out" id="bout">簽退</button></div>
+ <div class="btns"><button class="big in" id="bin">簽到</button><button class="big out" id="bout">簽退</button><button class="big br" id="bbo">🍱 午休開始</button><button class="big br" id="bbi">⏰ 午休結束</button></div>
  <div class="msg" id="msg"></div>
- <p class="hint">按下時才讀一次定位（距中心 <span id="rr">50</span> 公尺內算有效），平常不會追蹤位置。時間以伺服器時間為準。</p>
+ <p class="hint">工作 4 小時要休息 30 分鐘：中午輪休時按「午休開始」，回來按「午休結束」。<br>按下時才讀一次定位（距中心 <span id="rr">50</span> 公尺內算有效），平常不會追蹤位置。時間以伺服器時間為準。</p>
 </div>
 <div class="card"><h3>今天</h3><div id="today"></div></div>
 <div class="card"><h3>忘記打卡？申請補登</h3>
- <div class="g3"><label>日期<input type="date" id="fd"></label><label>類別<select id="fk"><option value="in">簽到</option><option value="out">簽退</option></select></label><label>時間<input type="time" id="ft"></label>
+ <div class="g3"><label>日期<input type="date" id="fd"></label><label>類別<select id="fk"><option value="in">簽到</option><option value="bo">午休開始</option><option value="bi">午休結束</option><option value="out">簽退</option></select></label><label>時間<input type="time" id="ft"></label>
  <label class="full">原因<input id="fr" placeholder="例：手機沒電"></label></div>
  <div class="row"><button class="b g" id="fsend">送出補登申請</button><span class="hint" style="margin:0">送出後由主任核准</span></div>
 </div>
@@ -98,6 +99,7 @@ th{color:#7a8473;font-weight:400;font-size:12px}
   <label>上班時間<input type="time" id="s1"></label>
   <label>下班時間<input type="time" id="s2"></label>
   <label>有效距離（公尺）<input type="number" id="sr" min="10" step="10"></label>
+  <label>午休至少（分鐘）<input type="number" id="sb" min="0" step="5"></label>
  </div>
  <div class="row"><button class="b g" id="ssave">儲存設定</button></div>
  <p class="hint">中心位置：<span id="sloc">尚未設定</span></p>
@@ -118,7 +120,8 @@ const hm=function(d){return pad(d.getHours())+":"+pad(d.getMinutes())};
 const WK="日一二三四五六";
 const esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 const toMin=function(t){var a=String(t||"").split(":");return a.length<2?null:(+a[0])*60+(+a[1])};
-let CFG={start:"07:30",end:"16:30",radius:50,lat:null,lng:null};
+let CFG={start:"07:30",end:"16:30",radius:50,brk:30,lat:null,lng:null};
+const LBL={in:"簽到",out:"簽退",bo:"午休開始",bi:"午休結束"};
 let MINE=[],ALL=[],PEND=[];
 const now=new Date();
 const curM=ymd(now).slice(0,7);
@@ -142,7 +145,7 @@ tick();setInterval(tick,1000);
 function say(t,ok){var m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok":"bad")}
 
 // ===== 設定 =====
-SF.watchDoc("attendcfg","main",function(d){if(d)CFG=Object.assign(CFG,d);$("rr").textContent=CFG.radius;$("s1").value=CFG.start;$("s2").value=CFG.end;$("sr").value=CFG.radius;$("sloc").textContent=CFG.lat!=null?"已設定":"尚未設定（未設定前打卡都會標「未確認位置」）";renderAdm()});
+SF.watchDoc("attendcfg","main",function(d){if(d)CFG=Object.assign(CFG,d);$("rr").textContent=CFG.radius;$("s1").value=CFG.start;$("s2").value=CFG.end;$("sr").value=CFG.radius;$("sb").value=CFG.brk;$("sloc").textContent=CFG.lat!=null?"已設定":"尚未設定（未設定前打卡都會標「未確認位置」）";renderAdm()});
 
 function dist(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function getPos(){return new Promise(function(res){if(!navigator.geolocation)return res({err:"這支手機不支援定位"});
@@ -152,7 +155,7 @@ function getPos(){return new Promise(function(res){if(!navigator.geolocation)ret
 // ===== 打卡 =====
 async function punch(kind){
  if(!navigator.onLine){say("目前沒有網路，請連上網路再打卡；真的不行請用紙本簽到表");return}
- var bi=$("bin"),bo=$("bout");bi.disabled=bo.disabled=true;say("📍 讀取位置中…",1);
+ var BB=["bin","bout","bbo","bbi"].map($);BB.forEach(function(x){x.disabled=true});say("📍 讀取位置中…",1);
  try{
   var p=await getPos(),rec={kind:"punch",type:kind,owner:me.email,name:myName(),date:ymd(new Date()),month:ymd(new Date()).slice(0,7)};
   if(p.err){if(!confirm(p.err+"。\n\n仍要打卡嗎？這筆會標記「未確認位置」。")){say("已取消");return}rec.loc="none"}
@@ -161,11 +164,11 @@ async function punch(kind){
    if(rec.loc==="far"&&!confirm("您目前距離中心約 "+dm+" 公尺（超過 "+CFG.radius+" 公尺）。\n\n仍要打卡嗎？這筆會標記「不在中心範圍」。")){say("已取消");return}}
   say("送出中…",1);
   await Promise.race([SF.addTs("attend",rec),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},12000)})]);
-  say("✅ "+(kind==="in"?"簽到":"簽退")+"成功 "+hm(new Date())+(rec.loc==="ok"?"（距中心 "+rec.dist+" 公尺）":rec.loc==="far"?"（不在中心範圍）":"（未確認位置）"),1);
+  say("✅ "+LBL[kind]+"成功 "+hm(new Date())+(rec.loc==="ok"?"（距中心 "+rec.dist+" 公尺）":rec.loc==="far"?"（不在中心範圍）":"（未確認位置）"),1);
  }catch(e){console.error(e);say(e.message==="timeout"?"網路太慢，還沒送出成功，請確認網路後再按一次":"打卡失敗："+(e.code==="permission-denied"?"沒有權限（請主任先更新資料庫規則）":(e.message||e)))}
- finally{bi.disabled=bo.disabled=false}
+ finally{BB.forEach(function(x){x.disabled=false})}
 }
-$("bin").onclick=function(){punch("in")};$("bout").onclick=function(){punch("out")};
+$("bin").onclick=function(){punch("in")};$("bout").onclick=function(){punch("out")};$("bbo").onclick=function(){punch("bo")};$("bbi").onclick=function(){punch("bi")};
 
 // ===== 補登 =====
 $("fsend").onclick=async function(){
@@ -182,13 +185,16 @@ function dateOf(r){if(r.kind==="fix")return r.date;var d=tsOf(r);return d?ymd(d)
 function valid(r){return r.kind==="punch"||(r.kind==="fix"&&r.status==="已核准")}
 function locTag(r){if(r.kind==="fix")return'<span class="tag w">補登</span>';return r.loc==="ok"?'<span class="tag">'+r.dist+"m</span>":r.loc==="far"?'<span class="tag x">不在範圍 '+r.dist+"m</span>":'<span class="tag w">未確認位置</span>'}
 // 每人每天：最早簽到、最晚簽退
-function daily(list){var M={};list.filter(valid).forEach(function(r){var d=dateOf(r);if(!d)return;var k=r.owner+"|"+d,o=M[k]||(M[k]={owner:r.owner,name:r.name,date:d,inn:null,out:null});o.name=r.name||o.name;var t=timeOf(r);
- if(r.type==="in"){if(!o.inn||t<o.inn.t)o.inn={t:t,r:r}}else{if(!o.out||t>o.out.t)o.out={t:t,r:r}}});return M}
+function daily(list){var M={};list.filter(valid).forEach(function(r){var d=dateOf(r);if(!d)return;var k=r.owner+"|"+d,o=M[k]||(M[k]={owner:r.owner,name:r.name,date:d,inn:null,out:null,bo:null,bi:null});o.name=r.name||o.name;var t=timeOf(r);
+ if(r.type==="in"){if(!o.inn||t<o.inn.t)o.inn={t:t,r:r}}else if(r.type==="out"){if(!o.out||t>o.out.t)o.out={t:t,r:r}}else if(r.type==="bo"){if(!o.bo||t<o.bo.t)o.bo={t:t,r:r}}else if(r.type==="bi"){if(!o.bi||t>o.bi.t)o.bi={t:t,r:r}}});return M}
+function brk(o){if(!o.bo||!o.bi)return null;var m=toMin(o.bi.t)-toMin(o.bo.t);return m>=0?m:null}
+function brkTxt(o){return(o.bo?o.bo.t:"—")+"～"+(o.bi?o.bi.t:"—")}
 function flags(o){var f=[],s=toMin(CFG.start),e=toMin(CFG.end);
  if(o.inn){var a=toMin(o.inn.t);if(s!=null&&a>s)f.push("遲到 "+(a-s)+" 分")}else f.push("未簽到");
  if(o.out){var b=toMin(o.out.t);if(e!=null&&b<e)f.push("早退 "+(e-b)+" 分");if(e!=null&&b>e)f.push("超時 "+(b-e)+" 分")}else f.push("未簽退");
- [o.inn,o.out].forEach(function(x){if(!x)return;var r=x.r;if(r.kind==="fix")f.push((r.type==="in"?"簽到":"簽退")+"補登");else if(r.loc==="far")f.push((r.type==="in"?"簽到":"簽退")+"不在範圍");else if(r.loc!=="ok")f.push((r.type==="in"?"簽到":"簽退")+"未確認位置")});return f}
-function hours(o){if(!o.inn||!o.out)return"";var m=toMin(o.out.t)-toMin(o.inn.t);return m>0?(Math.floor(m/60)+":"+pad(m%60)):""}
+ var bm=brk(o);if(o.inn&&o.out&&toMin(o.out.t)-toMin(o.inn.t)>=240){if(!o.bo&&!o.bi)f.push("未登記午休");else if(bm==null)f.push("午休"+(o.bo?"未按結束":"未按開始"));else if(bm<(+CFG.brk||0))f.push("午休不足 "+((+CFG.brk)-bm)+" 分")}
+ [o.inn,o.bo,o.bi,o.out].forEach(function(x){if(!x)return;var r=x.r,L=LBL[r.type];if(r.kind==="fix")f.push(L+"補登");else if(r.loc==="far")f.push(L+"不在範圍");else if(r.loc!=="ok")f.push(L+"未確認位置")});return f}
+function hours(o){if(!o.inn||!o.out)return"";var m=toMin(o.out.t)-toMin(o.inn.t)-(brk(o)||0);return m>0?(Math.floor(m/60)+":"+pad(m%60)):""}
 
 // ===== 我的 =====
 let unMine=null;
@@ -196,10 +202,10 @@ function watchMine(){if(unMine)unMine();unMine=SF.watchQ("attend",[["owner","=="
 $("mm").onchange=watchMine;watchMine();
 let unToday=null;
 (function(){var t=ymd(now);unToday=SF.watchQ("attend",[["owner","==",me.email],["month","==",curM]],function(l){var x=l.filter(function(r){return dateOf(r)===t}).sort(function(a,b){return(timeOf(a)||"99").localeCompare(timeOf(b)||"99")});
- $("today").innerHTML=x.length?"<table>"+x.map(function(r){return"<tr><td style='width:22%'>"+(r.type==="in"?"簽到":"簽退")+"</td><td style='width:22%'><b>"+(timeOf(r)||"送出中")+"</b></td><td>"+locTag(r)+(r.kind==="fix"?' <span class="tag'+(r.status==="已退回"?" x":"")+'">'+r.status+"</span>":"")+"</td></tr>"}).join("")+"</table>":'<p class="hint">今天還沒有打卡</p>'})})();
+ $("today").innerHTML=x.length?"<table>"+x.map(function(r){return"<tr><td style='width:26%'>"+LBL[r.type]+"</td><td style='width:22%'><b>"+(timeOf(r)||"送出中")+"</b></td><td>"+locTag(r)+(r.kind==="fix"?' <span class="tag'+(r.status==="已退回"?" x":"")+'">'+r.status+"</span>":"")+"</td></tr>"}).join("")+"</table>":'<p class="hint">今天還沒有打卡</p>'})})();
 function renderMine(){var M=daily(MINE),ks=Object.keys(M).sort();var pend=MINE.filter(function(r){return r.kind==="fix"&&r.status!=="已核准"});
- var h=ks.length?"<table><tr><th style='width:24%'>日期</th><th style='width:16%'>簽到</th><th style='width:16%'>簽退</th><th>備註</th></tr>"+ks.map(function(k){var o=M[k],d=new Date(o.date+"T00:00");return"<tr><td>"+(+o.date.slice(5,7))+"/"+(+o.date.slice(8))+"（"+WK[d.getDay()]+"）</td><td>"+(o.inn?o.inn.t:"—")+"</td><td>"+(o.out?o.out.t:"—")+"</td><td>"+flags(o).map(function(f){return'<span class="tag w">'+esc(f)+"</span>"}).join("")+"</td></tr>"}).join("")+"</table>":'<p class="hint">這個月還沒有紀錄</p>';
- if(pend.length)h+='<p class="hint">補登申請：'+pend.map(function(r){return esc(r.date.slice(5)+" "+(r.type==="in"?"簽到":"簽退")+" "+r.time+"（"+r.status+"）")}).join("、")+"</p>";
+ var h=ks.length?"<table><tr><th style='width:20%'>日期</th><th style='width:14%'>簽到</th><th style='width:22%'>午休</th><th style='width:14%'>簽退</th><th>備註</th></tr>"+ks.map(function(k){var o=M[k],d=new Date(o.date+"T00:00");return"<tr><td>"+(+o.date.slice(5,7))+"/"+(+o.date.slice(8))+"（"+WK[d.getDay()]+"）</td><td>"+(o.inn?o.inn.t:"—")+"</td><td>"+(o.bo||o.bi?brkTxt(o):"—")+"</td><td>"+(o.out?o.out.t:"—")+"</td><td>"+flags(o).map(function(f){return'<span class="tag w">'+esc(f)+"</span>"}).join("")+"</td></tr>"}).join("")+"</table>":'<p class="hint">這個月還沒有紀錄</p>';
+ if(pend.length)h+='<p class="hint">補登申請：'+pend.map(function(r){return esc(r.date.slice(5)+" "+LBL[r.type]+" "+r.time+"（"+r.status+"）")}).join("、")+"</p>";
  $("mine").innerHTML=h}
 
 // ===== 主任 =====
@@ -210,7 +216,7 @@ if(me.admin){
  function watchAll(){if(unAll)unAll();unAll=SF.watchQ("attend",[["month","==",$("am").value]],function(l){ALL=l;renderAdm()},function(e){$("asum").innerHTML='<p class="hint">讀取失敗：請先更新資料庫規則</p>'})}
  $("am").onchange=watchAll;watchAll();
  SF.watchQ("attend",[["status","==","待核准"]],function(l){PEND=l;renderPend()});
- $("ssave").onclick=function(){var r=Math.max(10,+$("sr").value||50);SF.set("attendcfg","main",Object.assign({},CFG,{start:$("s1").value||"07:30",end:$("s2").value||"16:30",radius:r})).then(function(){alert("已儲存")})};
+ $("ssave").onclick=function(){var r=Math.max(10,+$("sr").value||50);SF.set("attendcfg","main",Object.assign({},CFG,{start:$("s1").value||"07:30",end:$("s2").value||"16:30",radius:r,brk:Math.max(0,+$("sb").value||0)})).then(function(){alert("已儲存")})};
  $("sgeo").onclick=async function(){var b=this;b.disabled=true;b.textContent="📍 讀取位置中…";var p=await getPos();b.disabled=false;b.textContent="📍 我現在在中心，用目前位置設定";
   if(p.err){alert(p.err);return}
   if(p.acc>60&&!confirm("目前定位誤差約 "+p.acc+" 公尺，不太準。建議用手機、到窗邊再按一次。\n\n仍要用這個位置嗎？"))return;
@@ -218,7 +224,7 @@ if(me.admin){
  $("apr").onclick=doPrint;$("acsv").onclick=csv;
 }
 function renderPend(){var l=PEND.slice().sort(function(a,b){return(a.date+a.time).localeCompare(b.date+b.time)});
- $("pend").innerHTML=l.length?"<table>"+l.map(function(r){return"<tr><td style='width:22%'>"+esc(r.name)+"</td><td style='width:30%'>"+esc(r.date.slice(5))+" "+(r.type==="in"?"簽到":"簽退")+" <b>"+esc(r.time)+"</b></td><td>"+esc(r.reason)+'<div class="row" style="margin-top:4px"><button class="b g" data-ok="'+r.id+'">核准</button><button class="b r" data-no="'+r.id+'">退回</button></div></td></tr>'}).join("")+"</table>":'<p class="hint">沒有待核准的補登</p>';
+ $("pend").innerHTML=l.length?"<table>"+l.map(function(r){return"<tr><td style='width:22%'>"+esc(r.name)+"</td><td style='width:30%'>"+esc(r.date.slice(5))+" "+LBL[r.type]+" <b>"+esc(r.time)+"</b></td><td>"+esc(r.reason)+'<div class="row" style="margin-top:4px"><button class="b g" data-ok="'+r.id+'">核准</button><button class="b r" data-no="'+r.id+'">退回</button></div></td></tr>'}).join("")+"</table>":'<p class="hint">沒有待核准的補登</p>';
  $("pend").querySelectorAll("[data-ok]").forEach(function(b){b.onclick=function(){SF.update("attend",b.dataset.ok,{status:"已核准",by:me.email,byAt:new Date().toISOString()})}});
  $("pend").querySelectorAll("[data-no]").forEach(function(b){b.onclick=function(){SF.update("attend",b.dataset.no,{status:"已退回",by:me.email,byAt:new Date().toISOString()})}})}
 function people(){var P={};ALL.forEach(function(r){P[r.owner]=r.name||P[r.owner]||r.owner});return Object.keys(P).map(function(k){return{owner:k,name:P[k]}}).sort(function(a,b){return a.name.localeCompare(b.name,"zh-Hant")})}
@@ -229,14 +235,14 @@ function renderAdm(){if(!me.admin)return;var M=daily(ALL),ps=people();
 function buildPrt(){var m=$("am").value,M=daily(ALL),ps=people();
  var ttl=(+m.slice(0,4)-1911)+" 年 "+(+m.slice(5))+" 月";
  $("prt").innerHTML=ps.map(function(p){var rows=daysOf(m).map(function(dd){var o=M[p.owner+"|"+dd],dw=new Date(dd+"T00:00").getDay(),we=dw===0||dw===6;
-   return"<tr"+(we?' style="background:#f4f4f4"':"")+"><td>"+(+dd.slice(8))+"</td><td>"+WK[dw]+"</td><td>"+(o&&o.inn?o.inn.t:"")+"</td><td>"+(o&&o.out?o.out.t:"")+"</td><td>"+(o?hours(o):"")+'</td><td class="l">'+(o?esc(flags(o).join("、")):"")+"</td></tr>"}).join("");
-  return'<div class="ps"><h1>臺南市私立初晴之森托嬰中心</h1><h2>員工出勤紀錄表</h2><div class="pi"><span>姓名：'+esc(p.name)+"</span><span>"+ttl+"</span><span>上班 "+CFG.start+"～下班 "+CFG.end+'</span></div><table><colgroup><col style="width:7%"><col style="width:7%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col></colgroup><tr><th>日</th><th>星期</th><th>簽到</th><th>簽退</th><th>在班時數</th><th>備註</th></tr>'+rows+'</table><div class="nt">※ 時間以伺服器時間記錄；「補登」為經主任核准之補登；「未確認位置」「不在範圍」為打卡時無法確認在中心 '+CFG.radius+' 公尺內。依勞動基準法第 30 條，出勤紀錄保存 5 年。</div><div class="sg"><span>員工簽名：＿＿＿＿＿＿＿＿</span><span>主任：＿＿＿＿＿＿＿＿</span></div></div>'}).join("")}
+   return"<tr"+(we?' style="background:#f4f4f4"':"")+"><td>"+(+dd.slice(8))+"</td><td>"+WK[dw]+"</td><td>"+(o&&o.inn?o.inn.t:"")+"</td><td>"+(o&&o.bo?o.bo.t:"")+"</td><td>"+(o&&o.bi?o.bi.t:"")+"</td><td>"+(o&&brk(o)!=null?brk(o):"")+"</td><td>"+(o&&o.out?o.out.t:"")+"</td><td>"+(o?hours(o):"")+'</td><td class="l">'+(o?esc(flags(o).join("、")):"")+"</td></tr>"}).join("");
+  return'<div class="ps"><h1>臺南市私立初晴之森托嬰中心</h1><h2>員工出勤紀錄表</h2><div class="pi"><span>姓名：'+esc(p.name)+"</span><span>"+ttl+"</span><span>上班 "+CFG.start+"～下班 "+CFG.end+"・午休 "+CFG.brk+" 分"+'</span></div><table><colgroup><col style="width:5%"><col style="width:6%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:10%"><col style="width:10%"><col></colgroup><tr><th>日</th><th>星期</th><th>簽到</th><th>午休開始</th><th>午休結束</th><th>午休(分)</th><th>簽退</th><th>工作時數</th><th>備註</th></tr>'+rows+'</table><div class="nt">※ 時間以伺服器時間記錄；「補登」為經主任核准之補登；「未確認位置」「不在範圍」為打卡時無法確認在中心 '+CFG.radius+' 公尺內。依勞動基準法第 30 條，出勤紀錄保存 5 年；依第 35 條，繼續工作 4 小時至少應有 30 分鐘休息。工作時數＝簽退－簽到－午休。</div><div class="sg"><span>員工簽名：＿＿＿＿＿＿＿＿</span><span>主任：＿＿＿＿＿＿＿＿</span></div></div>'}).join("")}
 function doPrint(){if(!ALL.length){alert("這個月沒有紀錄");return}buildPrt();var nm="出勤紀錄表-"+$("am").value+".pdf";
  if(window.mkPdf&&window.isTouchPrint&&isTouchPrint()){var b=$("apr"),lb=b.textContent;b.textContent="⏳ 製作 PDF 中…";b.disabled=true;
   mkPdf({el:$("prt"),margin:8,cuts:".ps",rows:"#prt tr",scale:2,name:nm,css:"#prt{display:block!important}"}).catch(function(e){console.error(e);alert("無法製作 PDF（需要網路），請改用電腦列印")}).then(function(){b.textContent=lb;b.disabled=false});return}
  window.print()}
-function csv(){var m=$("am").value,M=daily(ALL),ps=people(),L=[["姓名","日期","星期","簽到","簽退","在班時數","備註"]];
- ps.forEach(function(p){daysOf(m).forEach(function(dd){var o=M[p.owner+"|"+dd];if(!o)return;L.push([p.name,dd,WK[new Date(dd+"T00:00").getDay()],o.inn?o.inn.t:"",o.out?o.out.t:"",hours(o),flags(o).join("、")])})});
+function csv(){var m=$("am").value,M=daily(ALL),ps=people(),L=[["姓名","日期","星期","簽到","午休開始","午休結束","午休(分)","簽退","工作時數","備註"]];
+ ps.forEach(function(p){daysOf(m).forEach(function(dd){var o=M[p.owner+"|"+dd];if(!o)return;L.push([p.name,dd,WK[new Date(dd+"T00:00").getDay()],o.inn?o.inn.t:"",o.bo?o.bo.t:"",o.bi?o.bi.t:"",brk(o)==null?"":brk(o),o.out?o.out.t:"",hours(o),flags(o).join("、")])})});
  var s="\ufeff"+L.map(function(r){return r.map(function(c){c=String(c);return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")}).join("\r\n");
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/csv"}));a.download="出勤紀錄-"+m+".csv";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
 });
