@@ -83,6 +83,26 @@ function showDenied(email) {
   );
 }
 
+const KITCHEN_PAGES = ["shop.html"];
+function onlyPage() {
+  const f = location.pathname.split("/").pop();
+  return KITCHEN_PAGES.includes(f);
+}
+function showKitchenOnly() {
+  const el = panel();
+  el.append(
+    line("這個帳號只能使用採買清單", true),
+    line("其他頁面請聯絡管理者。"),
+    button("前往採買清單", () => location.replace("shop.html")),
+    button("換一個帳號", () => signOut(auth))
+  );
+}
+(function () {
+  const st = document.createElement("style");
+  st.textContent = ".sf-kitchen header a[href='index.html']{display:none!important}";
+  document.head.appendChild(st);
+})();
+
 // 只有名單內（members 集合裡有該信箱）的人才會進入頁面
 function gate(onAllowed) {
   onAuthStateChanged(auth, async (user) => {
@@ -96,7 +116,13 @@ function gate(onAllowed) {
       role = null;
     }
     if (!role) return showDenied(email);
+    // 廚工帳號（role: kitchen）只能使用採買清單
+    if (role === "kitchen" && !onlyPage()) {
+      if (/\/(index\.html)?$/.test(location.pathname)) return location.replace("shop.html");
+      return showKitchenOnly();
+    }
     hidePanel();
+    if (role === "kitchen") document.documentElement.classList.add("sf-kitchen");
     if (!started) {
       started = true;
       onAllowed({ email, role, admin: role === "admin" });
