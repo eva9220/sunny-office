@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="打卡">
+<link rel="apple-touch-icon" href="logo-t.png">
+<title>簽到／退｜Sunny Office</title>
+<style>
+:root{--g:#57704f;--g2:#86ab98;--ln:#c9d1c3;--ink:#3f4a3b;--bad:#c4513e;--warn:#9a6a2f;--blue:#35607f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fbf6ef;color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding-bottom:40px}
+header{position:sticky;top:0;z-index:6;background:#6f9a85;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 12px;display:flex;align-items:center;gap:10px}
+header a{color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:10px;padding:4px 12px;text-decoration:none;font-size:14px;white-space:nowrap}
+header b{font-size:18px;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:#fffdf9;border-radius:20px;padding:14px;margin:0 0 12px;box-shadow:0 4px 0 #eadfd2}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--g)}
+.clock{text-align:center}
+.clock .d{font-size:15px;color:#7a8473}
+.clock .t{font-size:46px;font-weight:700;letter-spacing:1px;line-height:1.2}
+.who{font-size:14px;color:#7a8473;margin-top:2px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.big{font:inherit;font-size:22px;font-weight:700;border:0;border-radius:22px;padding:22px 0;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.big.in{background:#6f9a85}.big.out{background:#d8a64a}
+.big:disabled{opacity:.5}
+.msg{margin-top:10px;font-size:15px;text-align:center;min-height:22px;word-break:break-all}
+.msg.ok{color:var(--g)}.msg.bad{color:var(--bad)}
+.hint{font-size:13px;color:#8a9284;margin:6px 0 0}
+label{display:flex;flex-direction:column;font-size:12px;color:#7a8473;gap:2px;min-width:0}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);border:1.5px solid var(--ln);border-radius:10px;padding:6px 8px;background:#fbfcf9;min-width:0;width:100%}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.full{grid-column:1/-1}
+.b{font:inherit;font-size:14px;border:1.5px solid var(--ln);border-radius:99px;padding:6px 14px;background:#fff;color:var(--ink);cursor:pointer}
+.b.g{background:var(--g);border-color:var(--g);color:#fff}
+.b.r{color:var(--bad);border-color:#e6b9b0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+th,td{border-bottom:1px dashed var(--ln);padding:5px 4px;text-align:left;vertical-align:top;word-break:break-all}
+th{color:#7a8473;font-weight:400;font-size:12px}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin:1px 2px 1px 0;background:#eef3ea;color:var(--g)}
+.tag.w{background:#fbf3df;color:var(--warn)}.tag.x{background:#f8e1dc;color:var(--bad)}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;border:1.5px solid var(--ln);background:#fff;border-radius:99px;padding:5px 14px;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--g);border-color:var(--g);color:#fff}
+.hide{display:none!important}
+#prt{display:none}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ body{background:#fff;padding:0}
+ header,main{display:none!important}
+ #prt{display:block!important}
+}
+#prt{font-family:"jf open 粉圓 2.1","jf-openhuninn-2.1","Noto Sans TC","PingFang TC",sans-serif;color:#000;background:#fff;width:194mm}
+#prt h1{text-align:center;font-size:17pt;margin:0;font-weight:700}
+#prt h2{text-align:center;font-size:12.5pt;margin:0 0 2mm;font-weight:400}
+#prt .ps{page-break-after:always;break-after:page;padding-bottom:2mm}
+#prt .ps:last-child{page-break-after:auto;break-after:auto}
+#prt .pi{display:flex;justify-content:space-between;font-size:10.5pt;margin:0 0 1.5mm}
+#prt table{border-collapse:collapse;table-layout:fixed;width:100%}
+#prt th,#prt td{border:1px solid #333;font-size:9.5pt;padding:.6mm 1mm;text-align:center;line-height:1.3;word-break:break-all;color:#000}
+#prt th{background:#eef5ef;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#prt td.l{text-align:left}
+#prt .sg{display:flex;justify-content:space-between;font-size:11pt;margin-top:5mm}
+#prt .nt{font-size:8.5pt;margin-top:1.5mm;line-height:1.45}
+</style></head><body>
+<header><a href="index.html">← Sunny Office</a><b>📍 簽到／退</b></header>
+<main>
+<div class="tabs hide" id="tabs"><button data-v="me" class="on">我的打卡</button><button data-v="adm">出勤管理（主任）</button></div>
+
+<section id="vme">
+<div class="card clock">
+ <div class="d" id="cd"></div><div class="t" id="ct">--:--:--</div>
+ <div class="who" id="who"></div>
+ <div class="btns"><button class="big in" id="bin">簽到</button><button class="big out" id="bout">簽退</button></div>
+ <div class="msg" id="msg"></div>
+ <p class="hint">按下時才讀一次定位（距中心 <span id="rr">50</span> 公尺內算有效），平常不會追蹤位置。時間以伺服器時間為準。</p>
+</div>
+<div class="card"><h3>今天</h3><div id="today"></div></div>
+<div class="card"><h3>忘記打卡？申請補登</h3>
+ <div class="g3"><label>日期<input type="date" id="fd"></label><label>類別<select id="fk"><option value="in">簽到</option><option value="out">簽退</option></select></label><label>時間<input type="time" id="ft"></label>
+ <label class="full">原因<input id="fr" placeholder="例：手機沒電"></label></div>
+ <div class="row"><button class="b g" id="fsend">送出補登申請</button><span class="hint" style="margin:0">送出後由主任核准</span></div>
+</div>
+<div class="card"><h3>我的本月紀錄 <select id="mm" style="width:auto;font-size:14px"></select></h3><div id="mine"></div></div>
+<div class="card"><h3>我的名字</h3><div class="row" style="margin:0"><input id="nm" placeholder="請輸入姓名（出勤表上顯示）" style="flex:1"><button class="b" id="nmsave">儲存</button></div></div>
+</section>
+
+<section id="vadm" class="hide">
+<div class="card"><h3>待核准的補登</h3><div id="pend"></div></div>
+<div class="card"><h3>月出勤表</h3>
+ <div class="row" style="margin:0"><select id="am" style="width:auto"></select><button class="b g" id="apr">🖨️ 列印／PDF</button><button class="b" id="acsv">⬇ 下載 Excel（CSV）</button></div>
+ <div id="asum" style="margin-top:10px"></div>
+</div>
+<div class="card"><h3>設定</h3>
+ <div class="g3">
+  <label>上班時間<input type="time" id="s1"></label>
+  <label>下班時間<input type="time" id="s2"></label>
+  <label>有效距離（公尺）<input type="number" id="sr" min="10" step="10"></label>
+ </div>
+ <div class="row"><button class="b g" id="ssave">儲存設定</button></div>
+ <p class="hint">中心位置：<span id="sloc">尚未設定</span></p>
+ <div class="row"><button class="b" id="sgeo">📍 我現在在中心，用目前位置設定</button></div>
+ <p class="hint">請在中心裡面按這個鈕設定一次（手機定位較準）。中心座標只存在設定裡，老師打卡時只記「距離幾公尺」，不存老師的座標。</p>
+</div>
+</section>
+</main>
+<div id="prt"></div>
+<script src="printpdf.js"></script>
+<script type="module">
+import { SF } from "./cloud.js";
+SF.gate(function(me){
+const $=function(i){return document.getElementById(i)};
+const pad=function(n){return String(n).padStart(2,"0")};
+const ymd=function(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const hm=function(d){return pad(d.getHours())+":"+pad(d.getMinutes())};
+const WK="日一二三四五六";
+const esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+const toMin=function(t){var a=String(t||"").split(":");return a.length<2?null:(+a[0])*60+(+a[1])};
+let CFG={start:"07:30",end:"16:30",radius:50,lat:null,lng:null};
+let MINE=[],ALL=[],PEND=[];
+const now=new Date();
+const curM=ymd(now).slice(0,7);
+function months(){var a=[],d=new Date(now.getFullYear(),now.getMonth(),1);for(var i=0;i<13;i++){a.push(ymd(d).slice(0,7));d.setMonth(d.getMonth()-1)}return a}
+function mopt(sel){sel.innerHTML=months().map(function(m){return'<option value="'+m+'">'+(+m.slice(0,4)-1911)+" 年 "+(+m.slice(5))+" 月</option>"}).join("")}
+mopt($("mm"));mopt($("am"));
+$("fd").value=ymd(now);
+
+// ===== 名字 =====
+const NK="sf_attend_name_"+me.email;
+$("nm").value=localStorage.getItem(NK)||"";
+function myName(){return $("nm").value.trim()||me.email.split("@")[0]}
+$("nmsave").onclick=function(){localStorage.setItem(NK,$("nm").value.trim());showWho();say("已儲存名字",1)};
+function showWho(){$("who").textContent=myName()}
+showWho();
+
+// ===== 時鐘 =====
+function tick(){var d=new Date();$("cd").textContent=(d.getFullYear()-1911)+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日（"+WK[d.getDay()]+"）";$("ct").textContent=hm(d)+":"+pad(d.getSeconds())}
+tick();setInterval(tick,1000);
+
+function say(t,ok){var m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok":"bad")}
+
+// ===== 設定 =====
+SF.watchDoc("attendcfg","main",function(d){if(d)CFG=Object.assign(CFG,d);$("rr").textContent=CFG.radius;$("s1").value=CFG.start;$("s2").value=CFG.end;$("sr").value=CFG.radius;$("sloc").textContent=CFG.lat!=null?"已設定":"尚未設定（未設定前打卡都會標「未確認位置」）";renderAdm()});
+
+function dist(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function getPos(){return new Promise(function(res){if(!navigator.geolocation)return res({err:"這支手機不支援定位"});
+ navigator.geolocation.getCurrentPosition(function(p){res({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)})},
+ function(e){res({err:e.code===1?"沒有允許定位（請到手機設定開啟 Safari 的定位）":"抓不到定位，請到窗邊或稍後再試"})},{enableHighAccuracy:true,timeout:15000,maximumAge:0})})}
+
+// ===== 打卡 =====
+async function punch(kind){
+ if(!navigator.onLine){say("目前沒有網路，請連上網路再打卡；真的不行請用紙本簽到表");return}
+ var bi=$("bin"),bo=$("bout");bi.disabled=bo.disabled=true;say("📍 讀取位置中…",1);
+ try{
+  var p=await getPos(),rec={kind:"punch",type:kind,owner:me.email,name:myName(),date:ymd(new Date()),month:ymd(new Date()).slice(0,7)};
+  if(p.err){if(!confirm(p.err+"。\n\n仍要打卡嗎？這筆會標記「未確認位置」。")){say("已取消");return}rec.loc="none"}
+  else if(CFG.lat==null){rec.loc="nocfg";rec.acc=p.acc}
+  else{var dm=Math.round(dist(CFG.lat,CFG.lng,p.lat,p.lng));rec.dist=dm;rec.acc=p.acc;rec.loc=dm<=CFG.radius+Math.min(p.acc,30)?"ok":"far";
+   if(rec.loc==="far"&&!confirm("您目前距離中心約 "+dm+" 公尺（超過 "+CFG.radius+" 公尺）。\n\n仍要打卡嗎？這筆會標記「不在中心範圍」。")){say("已取消");return}}
+  say("送出中…",1);
+  await Promise.race([SF.addTs("attend",rec),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},12000)})]);
+  say("✅ "+(kind==="in"?"簽到":"簽退")+"成功 "+hm(new Date())+(rec.loc==="ok"?"（距中心 "+rec.dist+" 公尺）":rec.loc==="far"?"（不在中心範圍）":"（未確認位置）"),1);
+ }catch(e){console.error(e);say(e.message==="timeout"?"網路太慢，還沒送出成功，請確認網路後再按一次":"打卡失敗："+(e.code==="permission-denied"?"沒有權限（請主任先更新資料庫規則）":(e.message||e)))}
+ finally{bi.disabled=bo.disabled=false}
+}
+$("bin").onclick=function(){punch("in")};$("bout").onclick=function(){punch("out")};
+
+// ===== 補登 =====
+$("fsend").onclick=async function(){
+ var d=$("fd").value,t=$("ft").value,r=$("fr").value.trim();
+ if(!d||!t){alert("請填日期和時間");return}if(!r){alert("請填原因");return}
+ try{await SF.addStrict("attend",{kind:"fix",type:$("fk").value,owner:me.email,name:myName(),date:d,month:d.slice(0,7),time:t,reason:r,status:"待核准",at:new Date().toISOString()});$("fr").value="";$("ft").value="";alert("已送出，等主任核准")}
+ catch(e){console.error(e);alert("送出失敗，請確認網路")}
+};
+
+// ===== 整理 =====
+function tsOf(r){return r.ts&&r.ts.toDate?r.ts.toDate():null}
+function timeOf(r){if(r.kind==="fix")return r.time;var d=tsOf(r);return d?hm(d):""}
+function dateOf(r){if(r.kind==="fix")return r.date;var d=tsOf(r);return d?ymd(d):r.date}
+function valid(r){return r.kind==="punch"||(r.kind==="fix"&&r.status==="已核准")}
+function locTag(r){if(r.kind==="fix")return'<span class="tag w">補登</span>';return r.loc==="ok"?'<span class="tag">'+r.dist+"m</span>":r.loc==="far"?'<span class="tag x">不在範圍 '+r.dist+"m</span>":'<span class="tag w">未確認位置</span>'}
+// 每人每天：最早簽到、最晚簽退
+function daily(list){var M={};list.filter(valid).forEach(function(r){var d=dateOf(r);if(!d)return;var k=r.owner+"|"+d,o=M[k]||(M[k]={owner:r.owner,name:r.name,date:d,inn:null,out:null});o.name=r.name||o.name;var t=timeOf(r);
+ if(r.type==="in"){if(!o.inn||t<o.inn.t)o.inn={t:t,r:r}}else{if(!o.out||t>o.out.t)o.out={t:t,r:r}}});return M}
+function flags(o){var f=[],s=toMin(CFG.start),e=toMin(CFG.end);
+ if(o.inn){var a=toMin(o.inn.t);if(s!=null&&a>s)f.push("遲到 "+(a-s)+" 分")}else f.push("未簽到");
+ if(o.out){var b=toMin(o.out.t);if(e!=null&&b<e)f.push("早退 "+(e-b)+" 分");if(e!=null&&b>e)f.push("超時 "+(b-e)+" 分")}else f.push("未簽退");
+ [o.inn,o.out].forEach(function(x){if(!x)return;var r=x.r;if(r.kind==="fix")f.push((r.type==="in"?"簽到":"簽退")+"補登");else if(r.loc==="far")f.push((r.type==="in"?"簽到":"簽退")+"不在範圍");else if(r.loc!=="ok")f.push((r.type==="in"?"簽到":"簽退")+"未確認位置")});return f}
+function hours(o){if(!o.inn||!o.out)return"";var m=toMin(o.out.t)-toMin(o.inn.t);return m>0?(Math.floor(m/60)+":"+pad(m%60)):""}
+
+// ===== 我的 =====
+let unMine=null;
+function watchMine(){if(unMine)unMine();unMine=SF.watchQ("attend",[["owner","==",me.email],["month","==",$("mm").value]],function(l){MINE=l;renderMine()},function(e){$("mine").innerHTML='<p class="hint">讀取失敗'+(e&&e.code==="permission-denied"?"：請主任先更新資料庫規則":"")+"</p>"})}
+$("mm").onchange=watchMine;watchMine();
+let unToday=null;
+(function(){var t=ymd(now);unToday=SF.watchQ("attend",[["owner","==",me.email],["month","==",curM]],function(l){var x=l.filter(function(r){return dateOf(r)===t}).sort(function(a,b){return(timeOf(a)||"99").localeCompare(timeOf(b)||"99")});
+ $("today").innerHTML=x.length?"<table>"+x.map(function(r){return"<tr><td style='width:22%'>"+(r.type==="in"?"簽到":"簽退")+"</td><td style='width:22%'><b>"+(timeOf(r)||"送出中")+"</b></td><td>"+locTag(r)+(r.kind==="fix"?' <span class="tag'+(r.status==="已退回"?" x":"")+'">'+r.status+"</span>":"")+"</td></tr>"}).join("")+"</table>":'<p class="hint">今天還沒有打卡</p>'})})();
+function renderMine(){var M=daily(MINE),ks=Object.keys(M).sort();var pend=MINE.filter(function(r){return r.kind==="fix"&&r.status!=="已核准"});
+ var h=ks.length?"<table><tr><th style='width:24%'>日期</th><th style='width:16%'>簽到</th><th style='width:16%'>簽退</th><th>備註</th></tr>"+ks.map(function(k){var o=M[k],d=new Date(o.date+"T00:00");return"<tr><td>"+(+o.date.slice(5,7))+"/"+(+o.date.slice(8))+"（"+WK[d.getDay()]+"）</td><td>"+(o.inn?o.inn.t:"—")+"</td><td>"+(o.out?o.out.t:"—")+"</td><td>"+flags(o).map(function(f){return'<span class="tag w">'+esc(f)+"</span>"}).join("")+"</td></tr>"}).join("")+"</table>":'<p class="hint">這個月還沒有紀錄</p>';
+ if(pend.length)h+='<p class="hint">補登申請：'+pend.map(function(r){return esc(r.date.slice(5)+" "+(r.type==="in"?"簽到":"簽退")+" "+r.time+"（"+r.status+"）")}).join("、")+"</p>";
+ $("mine").innerHTML=h}
+
+// ===== 主任 =====
+if(me.admin){
+ $("tabs").classList.remove("hide");
+ document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x===b)});$("vme").classList.toggle("hide",b.dataset.v!=="me");$("vadm").classList.toggle("hide",b.dataset.v!=="adm")}});
+ let unAll=null;
+ function watchAll(){if(unAll)unAll();unAll=SF.watchQ("attend",[["month","==",$("am").value]],function(l){ALL=l;renderAdm()},function(e){$("asum").innerHTML='<p class="hint">讀取失敗：請先更新資料庫規則</p>'})}
+ $("am").onchange=watchAll;watchAll();
+ SF.watchQ("attend",[["status","==","待核准"]],function(l){PEND=l;renderPend()});
+ $("ssave").onclick=function(){var r=Math.max(10,+$("sr").value||50);SF.set("attendcfg","main",Object.assign({},CFG,{start:$("s1").value||"07:30",end:$("s2").value||"16:30",radius:r})).then(function(){alert("已儲存")})};
+ $("sgeo").onclick=async function(){var b=this;b.disabled=true;b.textContent="📍 讀取位置中…";var p=await getPos();b.disabled=false;b.textContent="📍 我現在在中心，用目前位置設定";
+  if(p.err){alert(p.err);return}
+  if(p.acc>60&&!confirm("目前定位誤差約 "+p.acc+" 公尺，不太準。建議用手機、到窗邊再按一次。\n\n仍要用這個位置嗎？"))return;
+  SF.set("attendcfg","main",Object.assign({},CFG,{lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6),setAt:new Date().toISOString()})).then(function(){alert("中心位置已設定（誤差約 "+p.acc+" 公尺）")})};
+ $("apr").onclick=doPrint;$("acsv").onclick=csv;
+}
+function renderPend(){var l=PEND.slice().sort(function(a,b){return(a.date+a.time).localeCompare(b.date+b.time)});
+ $("pend").innerHTML=l.length?"<table>"+l.map(function(r){return"<tr><td style='width:22%'>"+esc(r.name)+"</td><td style='width:30%'>"+esc(r.date.slice(5))+" "+(r.type==="in"?"簽到":"簽退")+" <b>"+esc(r.time)+"</b></td><td>"+esc(r.reason)+'<div class="row" style="margin-top:4px"><button class="b g" data-ok="'+r.id+'">核准</button><button class="b r" data-no="'+r.id+'">退回</button></div></td></tr>'}).join("")+"</table>":'<p class="hint">沒有待核准的補登</p>';
+ $("pend").querySelectorAll("[data-ok]").forEach(function(b){b.onclick=function(){SF.update("attend",b.dataset.ok,{status:"已核准",by:me.email,byAt:new Date().toISOString()})}});
+ $("pend").querySelectorAll("[data-no]").forEach(function(b){b.onclick=function(){SF.update("attend",b.dataset.no,{status:"已退回",by:me.email,byAt:new Date().toISOString()})}})}
+function people(){var P={};ALL.forEach(function(r){P[r.owner]=r.name||P[r.owner]||r.owner});return Object.keys(P).map(function(k){return{owner:k,name:P[k]}}).sort(function(a,b){return a.name.localeCompare(b.name,"zh-Hant")})}
+function daysOf(m){var y=+m.slice(0,4),mo=+m.slice(5),n=new Date(y,mo,0).getDate(),a=[];for(var i=1;i<=n;i++)a.push(m+"-"+pad(i));return a}
+function renderAdm(){if(!me.admin)return;var M=daily(ALL),ps=people();
+ if(!ps.length){$("asum").innerHTML='<p class="hint">這個月還沒有人打卡</p>';return}
+ $("asum").innerHTML="<table><tr><th style='width:26%'>姓名</th><th>出勤天數</th><th>遲到</th><th>早退</th><th>需注意</th></tr>"+ps.map(function(p){var d=0,l=0,e=0,w=0;Object.keys(M).forEach(function(k){var o=M[k];if(o.owner!==p.owner)return;d++;var f=flags(o);if(f.some(function(x){return/^遲到/.test(x)}))l++;if(f.some(function(x){return/^早退/.test(x)}))e++;if(f.some(function(x){return/未簽|範圍|未確認/.test(x)}))w++});return"<tr><td>"+esc(p.name)+"</td><td>"+d+"</td><td>"+l+"</td><td>"+e+"</td><td>"+w+"</td></tr>"}).join("")+"</table>"}
+function buildPrt(){var m=$("am").value,M=daily(ALL),ps=people();
+ var ttl=(+m.slice(0,4)-1911)+" 年 "+(+m.slice(5))+" 月";
+ $("prt").innerHTML=ps.map(function(p){var rows=daysOf(m).map(function(dd){var o=M[p.owner+"|"+dd],dw=new Date(dd+"T00:00").getDay(),we=dw===0||dw===6;
+   return"<tr"+(we?' style="background:#f4f4f4"':"")+"><td>"+(+dd.slice(8))+"</td><td>"+WK[dw]+"</td><td>"+(o&&o.inn?o.inn.t:"")+"</td><td>"+(o&&o.out?o.out.t:"")+"</td><td>"+(o?hours(o):"")+'</td><td class="l">'+(o?esc(flags(o).join("、")):"")+"</td></tr>"}).join("");
+  return'<div class="ps"><h1>臺南市私立初晴之森托嬰中心</h1><h2>員工出勤紀錄表</h2><div class="pi"><span>姓名：'+esc(p.name)+"</span><span>"+ttl+"</span><span>上班 "+CFG.start+"～下班 "+CFG.end+'</span></div><table><colgroup><col style="width:7%"><col style="width:7%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col></colgroup><tr><th>日</th><th>星期</th><th>簽到</th><th>簽退</th><th>在班時數</th><th>備註</th></tr>'+rows+'</table><div class="nt">※ 時間以伺服器時間記錄；「補登」為經主任核准之補登；「未確認位置」「不在範圍」為打卡時無法確認在中心 '+CFG.radius+' 公尺內。依勞動基準法第 30 條，出勤紀錄保存 5 年。</div><div class="sg"><span>員工簽名：＿＿＿＿＿＿＿＿</span><span>主任：＿＿＿＿＿＿＿＿</span></div></div>'}).join("")}
+function doPrint(){if(!ALL.length){alert("這個月沒有紀錄");return}buildPrt();var nm="出勤紀錄表-"+$("am").value+".pdf";
+ if(window.mkPdf&&window.isTouchPrint&&isTouchPrint()){var b=$("apr"),lb=b.textContent;b.textContent="⏳ 製作 PDF 中…";b.disabled=true;
+  mkPdf({el:$("prt"),margin:8,cuts:".ps",rows:"#prt tr",scale:2,name:nm,css:"#prt{display:block!important}"}).catch(function(e){console.error(e);alert("無法製作 PDF（需要網路），請改用電腦列印")}).then(function(){b.textContent=lb;b.disabled=false});return}
+ window.print()}
+function csv(){var m=$("am").value,M=daily(ALL),ps=people(),L=[["姓名","日期","星期","簽到","簽退","在班時數","備註"]];
+ ps.forEach(function(p){daysOf(m).forEach(function(dd){var o=M[p.owner+"|"+dd];if(!o)return;L.push([p.name,dd,WK[new Date(dd+"T00:00").getDay()],o.inn?o.inn.t:"",o.out?o.out.t:"",hours(o),flags(o).join("、")])})});
+ var s="\ufeff"+L.map(function(r){return r.map(function(c){c=String(c);return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")}).join("\r\n");
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/csv"}));a.download="出勤紀錄-"+m+".csv";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+});
+</script>
+</body></html>
