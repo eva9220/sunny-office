@@ -5,7 +5,8 @@ import {
   onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getFirestore, collection, doc, getDoc, addDoc, setDoc, deleteDoc, onSnapshot
+  getFirestore, collection, doc, getDoc, addDoc, setDoc, deleteDoc, onSnapshot,
+  query, where, serverTimestamp, updateDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const app = initializeApp({
@@ -83,7 +84,7 @@ function showDenied(email) {
   );
 }
 
-const KITCHEN_PAGES = ["shop.html"];
+const KITCHEN_PAGES = ["shop.html", "attend.html"];
 function onlyPage() {
   const f = location.pathname.split("/").pop();
   return KITCHEN_PAGES.includes(f);
@@ -153,5 +154,15 @@ export const SF = {
   set: (name, id, data) => safe(setDoc(doc(db, name, id), data)),
   setStrict: (name, id, data) => setDoc(doc(db, name, id), data),
   remove: (name, id) => safe(deleteDoc(doc(db, name, id))),
+  // 依條件讀取（例：[["owner","==",email],["month","==","2027-01"]]）
+  watchQ(name, conds, cb, err) {
+    const q = query(collection(db, name), ...conds.map((c) => where(c[0], c[1], c[2])));
+    return onSnapshot(q,
+      (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() })), snap.metadata.hasPendingWrites),
+      (e) => { onErr(e); if (err) err(e); });
+  },
+  // 新增並蓋上伺服器時間（ts），手機改時間也沒用
+  addTs: (name, data) => addDoc(collection(db, name), { ...data, ts: serverTimestamp() }),
+  update: (name, id, data) => safe(updateDoc(doc(db, name, id), data)),
   logout: () => signOut(auth)
 };
