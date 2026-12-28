@@ -50,6 +50,7 @@ input[type=month]{-webkit-appearance:none;appearance:none;min-height:40px}
   <div id="list"></div>
 </main>
 <div id="pv"></div>
+<script src="printpdf.js"></script>
 <script type="module">
 import { SF } from "./cloud.js";
 const KEY = "docs_staff_payslip";
@@ -126,7 +127,7 @@ $("list").addEventListener("click", (e) => {
   else return;
   save(); render();
 });
-$("add").onclick = () => { rows().push(blank()); save(); render(); };
+$("add").onclick = () => { rows().push(blank()); save(); render(); const cs = $("list").querySelectorAll(".card"), c = cs[cs.length - 1]; if (c) { c.scrollIntoView({ behavior: "smooth", block: "start" }); const n = c.querySelector('[data-k="name"]'); if (n) setTimeout(() => n.focus(), 400); } };
 $("mon").onchange = () => { MON = $("mon").value || MON; render(); };
 $("copy").onclick = () => {
   const prev = Object.keys(D.m).filter((k) => k < MON && D.m[k].length).sort().pop();
@@ -155,7 +156,15 @@ $("print").onclick = () => {
   const R = rows().filter((r) => r.name);
   if (!R.length) { alert("這個月還沒有填姓名的薪資條"); return; }
   $("pv").innerHTML = R.map(slip).join('<div class="cut"></div>');
-  window.print();   // iPhone 需在點擊當下直接呼叫，不能延遲
+  // 手機：iPhone 常叫不出列印視窗，改做成 PDF 再「分享 → 列印」；電腦直接列印
+  if (window.mkPdf && window.isTouchPrint && isTouchPrint()) {
+    const b = $("print"), lb = b.textContent; b.textContent = "⏳ 製作 PDF 中…"; b.disabled = true;
+    mkPdf({ el: $("pv"), margin: 8, rows: ".slip", land: true, scale: 2, name: "薪資條-" + MON + ".pdf", css: "#pv{display:block!important}" })
+      .catch((e) => { console.error(e); alert("無法製作 PDF（需要網路），請改用電腦列印"); })
+      .then(() => { b.textContent = lb; b.disabled = false; });
+    return;
+  }
+  window.print();
 };
 SF.gate(() => {
   SF.watchDoc("docs", KEY, (d, local) => {
