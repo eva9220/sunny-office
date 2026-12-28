@@ -85,9 +85,20 @@ function showDenied(email) {
 }
 
 const KITCHEN_PAGES = ["shop.html", "attend.html"];
-function onlyPage() {
+const STAFF_PAGES = ["attend.html"];
+function onlyPage(pages = KITCHEN_PAGES) {
   const f = location.pathname.split("/").pop();
-  return KITCHEN_PAGES.includes(f);
+  return pages.includes(f);
+}
+function showStaffOnly() {
+  const el = panel();
+  el.append(
+    line("Sunny Office 只開放主任與主管使用", true),
+    line("老師請使用「初晴之森」網站，打卡請按下方按鈕。"),
+    button("前往初晴之森", () => location.replace("https://eva9220.github.io/")),
+    button("前往簽到／退", () => location.replace("attend.html")),
+    button("換一個帳號", () => signOut(auth))
+  );
 }
 function showKitchenOnly() {
   const el = panel();
@@ -117,6 +128,12 @@ function gate(onAllowed) {
       role = null;
     }
     if (!role) return showDenied(email);
+    // 一般老師（role: staff）只能使用簽到／退，其他行政頁面只開放 admin（主任）與 supervisor（主管）
+    if (role !== "admin" && role !== "supervisor" && role !== "kitchen" && !onlyPage(STAFF_PAGES)) {
+      if (/\/(index\.html)?$/.test(location.pathname)) return location.replace("attend.html");
+      return showStaffOnly();
+    }
+    if (role !== "admin" && role !== "supervisor" && role !== "kitchen") document.documentElement.classList.add("sf-kitchen");
     // 廚工帳號（role: kitchen）只能使用採買清單
     if (role === "kitchen" && !onlyPage()) {
       if (/\/(index\.html)?$/.test(location.pathname)) return location.replace("shop.html");
