@@ -155,7 +155,7 @@ $("print").onclick = () => {
   const R = rows().filter((r) => r.name);
   if (!R.length) { alert("這個月還沒有填姓名的薪資條"); return; }
   $("pv").innerHTML = R.map(slip).join('<div class="cut"></div>');
-  setTimeout(() => window.print(), 200);
+  window.print();   // iPhone 需在點擊當下直接呼叫，不能延遲
 };
 SF.gate(() => {
   SF.watchDoc("docs", KEY, (d, local) => {
