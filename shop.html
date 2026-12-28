@@ -191,7 +191,7 @@ function hols(mon,txt){var m=+mon.slice(5),o={};String(txt||"").split(/\r?\n/).f
 function weeksOf(mon){var y=+mon.slice(0,4),m=+mon.slice(5),n=new Date(y,m,0).getDate(),M=menuOf(mon),H=M?hols(mon,M.h):{},wk=-1,last=null,out=[];
  for(var i=1;i<=n;i++){var w=new Date(y,m-1,i).getDay();if(w<1||w>5)continue;var k=new Date(y,m-1,i-(w-1)).getTime();if(k!==last){wk++;last=k;out.push({mon:mon,wk:wk,c:wk%4,days:[]})}
   out[out.length-1].days.push({d:i,m:m,w:w,iso:iso(y,m,i),h:H[i]||"",row:M&&M.b[wk%4]?M.b[wk%4][w-1]:null})}
- out.forEach(function(W){W.key=W.days[0].iso;W.label=W.days[0].m+"/"+W.days[0].d+"（"+WK[W.days[0].w]+"）–"+W.days[W.days.length-1].m+"/"+W.days[W.days.length-1].d+"（"+WK[W.days[W.days.length-1].w]+"）";W.M=M});return out}
+ out.forEach(function(W){W.off=W.days.every(function(D){return D.h});W.key=W.days[0].iso;W.label=W.days[0].m+"/"+W.days[0].d+"（"+WK[W.days[0].w]+"）–"+W.days[W.days.length-1].m+"/"+W.days[W.days.length-1].d+"（"+WK[W.days[W.days.length-1].w]+"）";W.M=M});return out}
 function allWeeks(){var y=T.getFullYear(),m=T.getMonth()+1,L=[];for(var d=-1;d<=1;d++){var mm=m+d,yy=y;if(mm<1){mm+=12;yy--}if(mm>12){mm-=12;yy++}L=L.concat(weeksOf(yy+"-"+pad(mm)))}var off=function(n){var d=new Date(T.getFullYear(),T.getMonth(),T.getDate()+n);return iso(d.getFullYear(),d.getMonth()+1,d.getDate())},lo=off(-14),hi=off(35);return L.filter(function(x){return x.days[x.days.length-1].iso>=lo&&x.days[0].iso<=hi})}
 
 
@@ -206,13 +206,13 @@ function watchWeek(key){if(wKey===key)return;wKey=key;if(wUnsub)wUnsub();READY.w
 var GENC="guide%3Av2",gN=-1,gParts=[],gUnsubs=[];
 SF.watchDoc("kv",GENC,function(m){var n=m&&m.n||0;if(n===gN)return;gN=n;gUnsubs.forEach(function(u){u()});gUnsubs=[];gParts=new Array(n);if(!n){DB["guide:v2"]=null;READY.g=1;refresh();return}
  for(var i=0;i<n;i++)(function(i){gUnsubs.push(SF.watchDoc("kv",GENC+"#"+i,function(d){gParts[i]=d&&d.d||"";for(var j=0;j<n;j++)if(gParts[j]==null)return;var s=gParts.join("");if(DB["guide:v2"]===s&&READY.g)return;DB["guide:v2"]=s;READY.g=1;refresh()},function(){gParts[i]="";}))})(i)},function(){READY.g=1;refresh()});
-function boot(){var t=setTimeout(function(){if(!booted){READY.cfg=READY.w=READY.g=1;refresh()}},8000);if(!wKey){WEEKS=allWeeks();var c0=WEEKS.filter(function(x){return x.days[x.days.length-1].iso>=TODAY})[0]||WEEKS[WEEKS.length-1];if(c0)watchWeek(c0.key)}}
+function boot(){var t=setTimeout(function(){if(!booted){READY.cfg=READY.w=READY.g=1;refresh()}},8000);if(!wKey){WEEKS=allWeeks();var c0=WEEKS.filter(function(x){return x.days[x.days.length-1].iso>=TODAY&&!x.off})[0]||WEEKS[WEEKS.length-1];if(c0)watchWeek(c0.key)}}
 
 // ===== 設定與勾選紀錄（雲端共用）=====
 function J(k,d){try{return JSON.parse(DB[k]||"null")||d}catch(e){return d}}
 var CFG,W,WEEKS,cur,tab="all";
 function loadAll(){CFG=J("shop_cfg",{});if(CFG.nI==null)CFG.nI=4;if(CFG.nT==null)CFG.nT=10;if(CFG.buf==null)CFG.buf=10;CFG.price=CFG.price||{};
- WEEKS=allWeeks();if(!cur||!WEEKS.some(function(x){return x.key===cur.key}))cur=WEEKS.filter(function(x){return x.days[x.days.length-1].iso>=TODAY})[0]||WEEKS[WEEKS.length-1];else cur=WEEKS.filter(function(x){return x.key===cur.key})[0];
+ WEEKS=allWeeks();if(!cur||!WEEKS.some(function(x){return x.key===cur.key}))cur=WEEKS.filter(function(x){return x.days[x.days.length-1].iso>=TODAY&&!x.off})[0]||WEEKS[WEEKS.length-1];else cur=WEEKS.filter(function(x){return x.key===cur.key})[0];
  watchWeek(cur.key);W=J("shop_w_"+cur.key,{});W.got=W.got||{};W.paid=W.paid||{};W.q=W.q||{};W.extra=W.extra||[];W.only=!!W.only}
 var stt;function done(){$("st").textContent="✓ 已儲存";clearTimeout(stt);stt=setTimeout(function(){$("st").textContent=""},2000)}
 function saveCfg(){put("shop_cfg",CFG)}
@@ -236,7 +236,7 @@ function qt(it){var q=it.q;return(it.unit==="斤"?(+q).toString():q)+" "+it.unit
 
 // ===== 畫面 =====
 function render(){var C=calc(),L=C.L,h="",M=cur.M;
- h+='<div class="card"><h3>📅 要採買哪一週</h3><select id="wsel">'+WEEKS.map(function(x){return'<option value="'+x.key+'"'+(x===cur?" selected":"")+'>'+E(x.label)+'・第'+(x.c+1)+'週菜單'+(x.days[x.days.length-1].iso<TODAY?'（已過）':'')+'</option>'}).join("")+'</select>'+
+ h+='<div class="card"><h3>📅 要採買哪一週</h3><select id="wsel">'+WEEKS.map(function(x){return'<option value="'+x.key+'"'+(x===cur?" selected":"")+'>'+E(x.label)+(x.off?'・全週放假，不用採買':'・第'+(x.c+1)+'週菜單')+(x.days[x.days.length-1].iso<TODAY?'（已過）':'')+'</option>'}).join("")+'</select>'+
   (!M?'<p class="warn">⚠️ 還沒有餐點表。請先到「入園指南 → 餐點表」填好 4 週循環菜單，這裡就會自動算出要買什麼。</p>':!M.own?'<p class="warn">⚠️ '+E(cur.mon.replace("-","年"))+'月的餐點表還沒建立，先用 '+E(M.from.replace("-","年"))+'月 的循環菜單計算，放假日也還沒算進去。</p>':'')+
   (M?'<details open style="margin-top:8px"><summary>這週菜單</summary><table class="wk">'+cur.days.map(function(D){var lb=D.m+"/"+D.d+"（"+WK[D.w]+"）";if(D.h)return'<tr class="off"><td>'+lb+'</td><td>放假：'+E(D.h)+'</td></tr>';var r=D.row||[];var two=function(a,b){return a===b?E(a):E(a)+'<span>／</span>'+E(b)};return'<tr><td>'+lb+'</td><td><span>早</span> '+two(r[0],r[1])+'<br><span>午</span> '+two(r[2],r[3])+'<br><span>點</span> '+two(r[4],r[5])+'</td></tr>'}).join("")+'</table></details>':'')+'</div>';
  h+='<div class="card noprint"><h3>👶 用餐人數 <small>改了會自動重算，所有週共用</small></h3><div class="g3"><label>7–12個月（位）<input type="number" id="nI" min="0" inputmode="numeric" value="'+CFG.nI+'"></label><label>12個月以上（位）<input type="number" id="nT" min="0" inputmode="numeric" value="'+CFG.nT+'"></label><label>多買幾 %<input type="number" id="buf" min="0" inputmode="numeric" value="'+CFG.buf+'"></label></div><p class="hint">數量依每位寶寶的份量估算，已算進去皮去籽的損耗。單價是參考價，改成你常買的價錢就會記住。數量不對可以直接改。</p></div>';
