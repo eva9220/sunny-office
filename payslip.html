@@ -46,7 +46,7 @@ input[type=month]{-webkit-appearance:none;appearance:none;min-height:40px}
     <button class="b" id="copy">從上個月複製</button>
     <button class="b bl" id="print">🖨️ 列印／存成 PDF</button>
   </div>
-  <p class="note">只有主任與主管看得到。勞保自付＝投保金額×2.5%、健保自付＝投保金額×1.551%×（本人＋眷屬數）、事假每日＝本俸÷30、病假每日＝本俸÷60、加班時薪＝（本俸＋加給）÷240×1.34；數字都可以直接改。</p>
+  <p class="note">只有主任與主管看得到。計薪天數空白＝整月 30 天（到職當月自動算到月底，本俸、加給、勞保按天數÷30 計算，健保整月）、勞保自付＝投保金額×2.5%、健保自付＝投保金額×1.551%×（本人＋眷屬數）、事假每日＝本俸÷30、病假每日＝本俸÷60、加班時薪＝（本俸＋加給）÷240×1.34；數字都可以直接改。</p>
   <div id="list"></div>
 </main>
 <div id="pv"></div>
@@ -64,17 +64,24 @@ $("mon").value = MON;
 
 const blank = () => ({ name: "", hire: "", no: "", base: 0, tutor: 0, ins: 0, dep: 0, labor: "", health: "", lv: 0, sk: 0, lvRate: "", skRate: "", ot: 0, otRate: "", al: [["人數", 0], ["獎金", 0], ["交通", 0]] });
 const rows = () => (D.m[MON] = D.m[MON] || []);
+// 計薪天數：空白＝整月 30 天；到職日在本月時自動算到月底（例：12/28 到職＝4 天）
+function autoDays(r) {
+  if (r.hire && r.hire.slice(0, 7) === MON) { const [y, m, d] = r.hire.split("-").map(Number); return Math.min(30, new Date(y, m, 0).getDate() - d + 1); }
+  return 30;
+}
 function calc(r) {
-  const base = N(r.base), tutor = N(r.tutor), ins = N(r.ins);
-  const labor = r.labor === "" ? Math.round(ins * 0.025) : N(r.labor);
+  const days = r.days === "" || r.days == null ? autoDays(r) : Math.min(30, N(r.days)), part = days < 30;
+  const fb = N(r.base), ft = N(r.tutor), ins = N(r.ins);
+  const base = part ? Math.round(fb * days / 30) : fb, tutor = part ? Math.round(ft * days / 30) : ft;
+  const labor = r.labor === "" ? Math.round(ins * 0.025 * days / 30) : N(r.labor);
   const health = r.health === "" ? Math.round(ins * 0.0517 * 0.3) * (1 + Math.min(3, N(r.dep))) : N(r.health);
-  const lvRate = r.lvRate === "" ? Math.round(base / 30) : N(r.lvRate);
-  const skRate = r.skRate === "" ? Math.round(base / 60) : N(r.skRate);
-  const otRate = r.otRate === "" ? Math.round((base + tutor) / 240 * 1.34) : N(r.otRate);
+  const lvRate = r.lvRate === "" ? Math.round(fb / 30) : N(r.lvRate);
+  const skRate = r.skRate === "" ? Math.round(fb / 60) : N(r.skRate);
+  const otRate = r.otRate === "" ? Math.round((fb + ft) / 240 * 1.34) : N(r.otRate);
   const gross = base + tutor, lvAmt = lvRate * N(r.lv), skAmt = skRate * N(r.sk), otAmt = Math.round(otRate * N(r.ot));
   const net = gross - labor - health - lvAmt - skAmt + otAmt;
   const alT = (r.al || []).reduce((s, a) => s + N(a[1]), 0);
-  return { base, tutor, ins, labor, health, lvRate, skRate, otRate, gross, lvAmt, skAmt, otAmt, net, alT };
+  return { days, part, fb, ft, base, tutor, ins, labor, health, lvRate, skRate, otRate, gross, lvAmt, skAmt, otAmt, net, alT };
 }
 const roc = (s) => { if (!s) return ""; const p = s.split("-"); return (+p[0] - 1911) + "." + p[1] + (p[2] ? "." + p[2] : ""); };
 
@@ -87,7 +94,7 @@ function render() {
       <label>姓名<input class="t" data-i="${i}" data-k="name" value="${E(r.name)}"></label>
       <label>到職日<input class="t" type="date" data-i="${i}" data-k="hire" value="${E(r.hire)}"></label>
       <label>員工編號<input class="t" data-i="${i}" data-k="no" value="${E(r.no)}"></label>
-      ${f("base", "本俸（底薪）")}${f("tutor", "加給")}${f("ins", "投保金額")}${f("dep", "健保眷屬人數")}
+      ${f("base", "本俸（底薪・月薪）")}${f("tutor", "加給（月）")}${f("days", "本月計薪天數", c.days)}${f("ins", "投保金額")}${f("dep", "健保眷屬人數")}
       ${f("labor", "勞保自付", c.labor)}${f("health", "健保自付", c.health)}
       ${f("lv", "事假天數")}${f("lvRate", "事假每日扣", c.lvRate)}${f("sk", "病假天數")}${f("skRate", "病假每日扣", c.skRate)}
       ${f("ot", "加班時數")}${f("otRate", "加班時薪", c.otRate)}
@@ -101,13 +108,13 @@ function render() {
 }
 let tm = null;
 const save = () => { clearTimeout(tm); tm = setTimeout(() => SF.set("docs", KEY, { data: JSON.stringify(D) }), 500); };
-const sumHTML = (c) => `<span>薪資總額 <b>${M(c.gross)}</b></span><span>自付額 <b>${M(c.labor + c.health)}</b></span><span>請假 <b>${M(c.lvAmt + c.skAmt)}</b></span><span>加班 <b>${M(c.otAmt)}</b></span><span>實領 <b>${M(c.net)}</b></span><span>津貼獎金 <b>${M(c.alT)}</b></span>`;
+const sumHTML = (c) => `${c.part ? `<span>計薪 <b>${c.days}</b> 天</span>` : ""}<span>薪資總額 <b>${M(c.gross)}</b></span><span>自付額 <b>${M(c.labor + c.health)}</b></span><span>請假 <b>${M(c.lvAmt + c.skAmt)}</b></span><span>加班 <b>${M(c.otAmt)}</b></span><span>實領 <b>${M(c.net)}</b></span><span>津貼獎金 <b>${M(c.alT)}</b></span>`;
 $("list").addEventListener("input", (e) => {
   const t = e.target, i = t.dataset.i; if (i == null) return; const r = rows()[+i];
   if (t.dataset.k) r[t.dataset.k] = t.value; else if (t.dataset.a != null) r.al[+t.dataset.a][+t.dataset.p] = t.value;
   const c = calc(r), card = t.closest(".card");
   card.querySelector(".sum").innerHTML = sumHTML(c);
-  ["labor", "health", "lvRate", "skRate", "otRate"].forEach((k) => { const el = card.querySelector(`[data-k="${k}"]`); if (el) el.placeholder = c[k]; });
+  ["labor", "health", "lvRate", "skRate", "otRate", "days"].forEach((k) => { const el = card.querySelector(`[data-k="${k}"]`); if (el) el.placeholder = c[k]; });
   if (t.dataset.k === "name") card.querySelector("h3 span").textContent = r.name || "（未填姓名）";
   save();
 });
@@ -125,7 +132,7 @@ $("copy").onclick = () => {
   const prev = Object.keys(D.m).filter((k) => k < MON && D.m[k].length).sort().pop();
   if (!prev) { alert("找不到上個月的資料"); return; }
   if (rows().length && !confirm("這個月已經有資料，要用 " + prev + " 的資料取代嗎？")) return;
-  D.m[MON] = JSON.parse(JSON.stringify(D.m[prev])).map((r) => ({ ...r, lv: 0, sk: 0, ot: 0 }));
+  D.m[MON] = JSON.parse(JSON.stringify(D.m[prev])).map((r) => ({ ...r, lv: 0, sk: 0, ot: 0, days: "" }));
   save(); render();
 };
 function slip(r) {
@@ -135,7 +142,7 @@ function slip(r) {
   <colgroup><col style="width:9%"><col style="width:8%"><col style="width:6%"><col style="width:7%"><col style="width:8%"><col style="width:9%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:9%"><col style="width:6%"></colgroup>
   <tr><th>姓名<span class="sm">${E(roc(r.hire))}</span></th><th>本俸</th><th>加給</th><th>投保金額</th><th>薪資總額</th><th>自付額</th><th>請假</th><th>實領金額</th><th>加班費</th><th>簽名</th><th>津貼獎金</th><th>簽名</th></tr>
   <tr><td class="v">${E(r.name)}<span class="sm">${E(r.no)}</span></td>
-  <td>${M(c.base)}</td><td>${M(c.tutor)}</td><td>${M(c.ins)}</td><td class="red">${M(c.gross)}</td>
+  <td>${c.part ? `${M(c.fb)}<span class="sm">× ${c.days}/30 天</span>${M(c.base)}` : M(c.base)}</td><td>${c.part ? `${M(c.ft)}<span class="sm">× ${c.days}/30 天</span>${M(c.tutor)}` : M(c.tutor)}</td><td>${M(c.ins)}</td><td class="red">${M(c.gross)}</td>
   <td><div class="ln"><span>勞保</span><span>${M(c.labor)}</span></div><div class="ln"><span>健保</span><span>${M(c.health)}</span></div></td>
   <td><div class="ln"><span>事假</span><span>${M(c.lvRate)} × ${N(r.lv)} = ${M(c.lvAmt)}</span></div><div class="ln"><span>病假</span><span>${M(c.skRate)} × ${N(r.sk)} = ${M(c.skAmt)}</span></div></td>
   <td>${M(c.net)}</td>
