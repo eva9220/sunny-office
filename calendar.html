@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script>/* 在 LINE 裡打開時，自動改用 Safari／Chrome 開啟（LINE 內建瀏覽器無法用 Google 登入） */(function(){var u=navigator.userAgent||"";if(/\bLine\//i.test(u)&&!/[?&]openExternalBrowser=1/.test(location.search)){location.replace(location.pathname+(location.search?location.search+"&":"?")+"openExternalBrowser=1"+location.hash)}else if(/FBAN|FBAV|Instagram|MicroMessenger/i.test(u)){document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#fff3c4;color:#4d4a47;padding:10px 14px;font:15px/1.6 sans-serif;text-align:center";d.textContent="請點右上角「⋯」→ 用 Safari 或 Chrome 開啟，才能用 Google 登入";document.body.appendChild(d)})}})();</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>行事曆｜Sunny Office</title>
+<style>
+:root{--bg:#fdf8ee;--ink:#4d4a47;--sub:#8c857d;--line:#eadfd2;color-scheme:light}*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg) radial-gradient(#e9dcc3 1.3px,transparent 1.6px);background-size:22px 22px;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#f8dc84}
+header a{color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:12px;padding:2px 12px;background:#fffdf9;font-size:14px}
+header b{font-size:19px;flex:1}
+.wrap{max-width:1100px;margin:0 auto;padding:12px}
+.pan{background:#fffdf9;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:12px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar h2{margin:0 6px;font-size:20px;min-width:130px;text-align:center}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.btn.p{background:#e3a92f;border-color:#e3a92f;color:#fff;font-weight:700}
+.btn.d{color:#c0392b;border-color:#f0c4bd}
+.lg{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:8px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px}
+.cal .wd{text-align:center;font-size:13px;color:var(--sub);font-weight:700}
+.cal .wd.we{color:#c0392b}
+.day{background:#fff;border:1.5px solid var(--line);border-radius:10px;min-height:96px;padding:3px 4px;cursor:pointer;overflow:hidden}
+.day.out{opacity:.35}
+.day.td{border-color:#e3a92f;box-shadow:0 0 0 2px #f8dc84 inset}
+.day.ho{background:#fff1ef}
+.day .n{font-size:13px;font-weight:700}
+.day.we .n,.day.ho .n{color:#c0392b}
+.day u{display:block;text-decoration:none;color:#c0392b;font-size:11.5px;font-weight:700;line-height:1.3}
+.ev{display:block;font-size:11.5px;line-height:1.3;border-radius:5px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid}
+.ev.r{opacity:.75}
+@media(max-width:640px){.wrap{padding:8px}.pan{padding:10px 8px}.cal{gap:2px}.day{min-height:70px;padding:2px}.ev{font-size:9.5px;padding:0 2px;white-space:normal;line-height:1.2;max-height:2.45em;border-left-width:2px;word-break:break-all}.day u{font-size:9.5px}}
+.up{margin:0;padding:0;list-style:none}
+.up li{display:flex;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--line);align-items:baseline;cursor:pointer}
+.up li b{min-width:92px;font-size:13.5px}
+.up li small{color:var(--sub)}
+.tag{font-size:11px;border-radius:999px;padding:0 7px;white-space:nowrap}
+dialog{border:2px solid var(--line);border-radius:18px;padding:14px 16px;max-width:420px;width:92vw;color:var(--ink);background:#fffdf9}
+dialog::backdrop{background:rgba(0,0,0,.3)}
+label.f{display:block;font-size:13px;color:var(--sub);margin:8px 0 2px}
+input,select,textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 9px}
+textarea{min-height:60px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:12.5px;color:var(--sub);background:#fff8e6;border:1.5px dashed #e6c16a;border-radius:12px;padding:8px 10px}
+.dl .it{border-bottom:1px dashed var(--line);padding:6px 0}
+.st{font-size:12.5px;color:var(--sub)}
+@media print{@page{size:A4 landscape;margin:8mm}body{background:#fff}header,.noprint,dialog{display:none!important}.wrap{max-width:none;padding:0}.pan{border:0;padding:0}.day{min-height:24mm;cursor:auto}.ev{white-space:normal}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<script src="https://eva9220.github.io/curriculum.js?v=20261229a"></script>
+<script src="events.js?v=20261229a"></script>
+</head><body>
+<header><a href="index.html">← 首頁</a><b>📅 中心行事曆</b></header>
+<div class="wrap">
+<div class="pan">
+  <div class="bar">
+    <button class="btn" id="prev">‹ 上個月</button><h2 id="ttl"></h2><button class="btn" id="next">下個月 ›</button>
+    <button class="btn" id="today">今天</button>
+    <span style="flex:1"></span>
+    <button class="btn p noprint" id="add">＋ 新增行程</button>
+    <button class="btn noprint" id="prt">🖨 列印</button>
+  </div>
+  <div class="lg" id="lg"></div>
+  <label class="noprint" style="font-size:13px;color:var(--sub);display:inline-flex;gap:4px;align-items:center;margin-top:6px"><input type="checkbox" id="showR" checked style="width:auto"> 顯示每週固定事項</label>
+  <div class="cal" id="cal"></div>
+  <div class="st" style="margin-top:6px">紅字是國定假日（中心放假）。點日期可看當天行程或新增。</div>
+</div>
+<div class="pan noprint">
+  <h3 style="margin:2px 0 6px">接下來 30 天</h3>
+  <ul class="up" id="up"></ul>
+</div>
+<div class="note noprint">「固定」標記的行程是主任在對話中交代、由系統更新的（約 10 分鐘生效）；自己新增的行程存在中心雲端，可以修改、刪除。寶寶、家長的名字請只用自己新增，不會公開。</div>
+</div>
+
+<dialog id="dd"><div id="ddb"></div></dialog>
+
+<script type="module">
+import { SF } from "./cloud.js";
+const KEY = "docs_calendar";
+const CAT = {
+  meet: ["會議", "#7f9cc0", "#e3ebf5"], safe: ["消防安全", "#d9534f", "#fde4e1"], act: ["活動", "#e3a92f", "#fdf0d9"],
+  kid: ["入托・家長", "#6f9a85", "#e3efe8"], due: ["截止期限", "#b9476b", "#fbe4ec"], adm: ["行政", "#9b7fc0", "#ece4f5"],
+  other: ["其他", "#8c857d", "#f0ece6"]
+};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const ks = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const pd = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const WD = ["日", "一", "二", "三", "四", "五", "六"];
+let D = { events: [] }, cur = new Date(), loaded = false;
+cur = new Date(cur.getFullYear(), cur.getMonth(), 1);
+
+function hol(d) { const H = (window.CURR && CURR.HOL) || {}; return H[ks(d)] || H[d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate()] || ""; }
+
+// 某天的所有行程
+function eventsOn(d) {
+  const k = ks(d), out = [];
+  for (const e of (window.CAL_FIXED || [])) {
+    if (e.from && k < e.from) continue;
+    if (e.to && k > e.to) continue;
+    let hit = false, rep = false;
+    if (e.d) hit = e.e ? (k >= e.d && k <= e.e) : k === e.d;
+    else if (e.w !== undefined) { hit = d.getDay() === e.w && !hol(d); rep = true; }
+    else if (e.md) { hit = d.getDate() === e.md; }
+    else if (e.ym) { hit = d.getMonth() + 1 === e.ym[0] && d.getDate() === e.ym[1]; }
+    if (hit) out.push({ ...e, fixed: true, rep });
+  }
+  for (const e of D.events) {
+    if (e.d === k || (e.e && k >= e.d && k <= e.e)) out.push(e);
+  }
+  return out.sort((a, b) => (a.t || "99").localeCompare(b.t || "99"));
+}
+function chip(e, cls = "ev") {
+  const c = CAT[e.c] || CAT.other;
+  return `<span class="${cls}${e.rep ? " r" : ""}" style="background:${c[2]};border-color:${c[1]}">${e.t ? esc(e.t) + " " : ""}${esc(e.n)}</span>`;
+}
+function render() {
+  const y = cur.getFullYear(), m = cur.getMonth();
+  $("ttl").textContent = `${y - 1911} 年 ${m + 1} 月`;
+  const first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay());
+  const tk = ks(new Date()), showR = $("showR").checked;
+  let h = WD.map((w, i) => `<div class="wd${i === 0 || i === 6 ? " we" : ""}">${w}</div>`).join("");
+  const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = ks(d), ho = hol(d);
+    const evs = eventsOn(d).filter((e) => showR || !e.rep);
+    h += `<div class="day${d.getMonth() !== m ? " out" : ""}${k === tk ? " td" : ""}${ho ? " ho" : ""}${d.getDay() % 6 === 0 ? " we" : ""}" data-k="${k}">
+      <div class="n">${d.getDate()}</div>${ho ? `<u>${esc(ho)}</u>` : ""}${evs.map((e) => chip(e)).join("")}</div>`;
+  }
+  $("cal").innerHTML = h;
+  // 接下來 30 天
+  let u = "";
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), ho = hol(d);
+    const evs = eventsOn(d).filter((e) => !e.rep);
+    const lab = `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`;
+    if (ho) u += `<li data-k="${ks(d)}"><b style="color:#c0392b">${lab}</b><span style="color:#c0392b">${esc(ho)}・放假</span></li>`;
+    for (const e of evs) {
+      const c = CAT[e.c] || CAT.other;
+      u += `<li data-k="${ks(d)}"><b>${lab}</b><span>${e.t ? esc(e.t) + " " : ""}${esc(e.n)}${e.m ? `<br><small>${esc(e.m)}</small>` : ""}</span><span style="flex:1"></span><span class="tag" style="background:${c[2]};color:${c[1]}">${c[0]}</span></li>`;
+    }
+  }
+  $("up").innerHTML = u || `<li><small>沒有行程</small></li>`;
+}
+$("lg").innerHTML = Object.values(CAT).map((c) => `<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join("") + `<span><i style="background:#c0392b"></i>國定假日</span>`;
+
+function save() { SF.set("docs", KEY, { data: JSON.stringify(D) }); render(); }
+
+function dayDlg(k) {
+  const d = pd(k), ho = hol(d), evs = eventsOn(d);
+  let h = `<h3 style="margin:0 0 6px">${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）</h3>`;
+  if (ho) h += `<div style="color:#c0392b;font-weight:700">🎌 ${esc(ho)}（中心放假）</div>`;
+  h += `<div class="dl">` + (evs.length ? evs.map((e, i) => `<div class="it">${chip(e, "tag")} <b>${e.t ? esc(e.t) + " " : ""}${esc(e.n)}</b>${e.fixed ? ` <small style="color:var(--sub)">（固定）</small>` : ` <button class="btn" style="font-size:12px;padding:1px 9px" data-ed="${esc(e.id)}">修改</button>`}${e.m ? `<div style="font-size:13px;color:var(--sub)">${esc(e.m)}</div>` : ""}</div>`).join("") : `<div class="st">這天沒有行程</div>`) + `</div>`;
+  h += `<div class="bar" style="margin-top:10px"><button class="btn p" id="dAdd">＋ 新增這天的行程</button><span style="flex:1"></span><button class="btn" id="dX">關閉</button></div>`;
+  $("ddb").innerHTML = h;
+  $("dX").onclick = () => $("dd").close();
+  $("dAdd").onclick = () => editDlg({ d: k });
+  $("ddb").querySelectorAll("[data-ed]").forEach((b) => b.onclick = () => editDlg(D.events.find((x) => x.id === b.dataset.ed)));
+  if (!$("dd").open) $("dd").showModal();
+}
+function editDlg(e) {
+  const isNew = !e.id;
+  e = { c: "other", ...e };
+  $("ddb").innerHTML = `<h3 style="margin:0 0 4px">${isNew ? "新增行程" : "修改行程"}</h3>
+    <label class="f">名稱</label><input id="eN" value="${esc(e.n)}" placeholder="例：消防演練、家長座談會">
+    <div class="two"><div><label class="f">日期</label><input type="date" id="eD" value="${esc(e.d)}"></div>
+    <div><label class="f">結束日（多天才填）</label><input type="date" id="eE" value="${esc(e.e)}"></div></div>
+    <div class="two"><div><label class="f">時間（可空白）</label><input type="time" id="eT" value="${esc(e.t)}"></div>
+    <div><label class="f">類別</label><select id="eC">${Object.entries(CAT).map(([k, c]) => `<option value="${k}"${k === e.c ? " selected" : ""}>${c[0]}</option>`).join("")}</select></div></div>
+    <label class="f">備註</label><textarea id="eM">${esc(e.m)}</textarea>
+    <div class="bar" style="margin-top:10px"><button class="btn p" id="eOk">儲存</button>${isNew ? "" : `<button class="btn d" id="eDel">刪除</button>`}<span style="flex:1"></span><button class="btn" id="eX">取消</button></div>`;
+  $("eX").onclick = () => $("dd").close();
+  $("eOk").onclick = () => {
+    const n = $("eN").value.trim(), d = $("eD").value;
+    if (!n || !d) { alert("請填名稱和日期"); return; }
+    let en = $("eE").value; if (en && en <= d) en = "";
+    const o = { id: e.id || ("e" + Date.now().toString(36)), n, d, e: en, t: $("eT").value, c: $("eC").value, m: $("eM").value.trim() };
+    D.events = D.events.filter((x) => x.id !== o.id).concat(o);
+    save(); $("dd").close();
+  };
+  if (!isNew) $("eDel").onclick = () => { if (confirm("確定刪除「" + e.n + "」？")) { D.events = D.events.filter((x) => x.id !== e.id); save(); $("dd").close(); } };
+  if (!$("dd").open) $("dd").showModal();
+  $("eN").focus();
+}
+$("cal").onclick = (ev) => { const c = ev.target.closest(".day"); if (c) dayDlg(c.dataset.k); };
+$("up").onclick = (ev) => { const c = ev.target.closest("li[data-k]"); if (c) dayDlg(c.dataset.k); };
+$("prev").onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() - 1, 1); render(); };
+$("next").onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1); render(); };
+$("today").onclick = () => { const n = new Date(); cur = new Date(n.getFullYear(), n.getMonth(), 1); render(); };
+$("add").onclick = () => editDlg({ d: ks(new Date()) });
+$("prt").onclick = () => window.print();
+$("showR").onchange = render;
+if (matchMedia("(max-width:640px)").matches) $("showR").checked = false;
+render();
+SF.gate(() => {
+  SF.watchDoc("docs", KEY, (d) => {
+    try { D = d && d.data ? JSON.parse(d.data) : { events: [] }; } catch { D = { events: [] }; }
+    if (!Array.isArray(D.events)) D.events = [];
+    loaded = true; render();
+  });
+});
+</script>
+</body></html>
