@@ -46,7 +46,7 @@ input[type=month]{-webkit-appearance:none;appearance:none;min-height:40px}
     <button class="b" id="copy">從上個月複製</button>
     <button class="b bl" id="print">🖨️ 列印／存成 PDF</button>
   </div>
-  <p class="note">只有主任與主管看得到。計薪天數空白＝整月 30 天（到職當月自動算到月底，本俸、加給、勞保按天數÷30 計算，健保整月）、勞保自付＝投保金額×2.5%、健保自付＝投保金額×1.551%×（本人＋眷屬數）、事假每日＝本俸÷30、病假每日＝本俸÷60、加班時薪＝（本俸＋加給）÷240×1.34；數字都可以直接改。</p>
+  <p class="note">只有主任與主管看得到。計薪天數空白＝整月 30 天（到職當月自動算到月底，本俸、加給、勞保按天數÷30 計算，健保整月）、勞保自付＝投保金額×（勞保 2.3%＋就保 0.2%）分開四捨五入、健保自付＝投保金額×1.551%×（本人＋眷屬數）、事假每日＝本俸÷30、病假每日＝本俸÷60、加班時薪＝（本俸＋加給）÷240×1.34；數字都可以直接改。</p>
   <div id="list"></div>
 </main>
 <div id="pv"></div>
@@ -74,7 +74,7 @@ function calc(r) {
   const days = r.days === "" || r.days == null ? autoDays(r) : Math.min(30, N(r.days)), part = days < 30;
   const fb = N(r.base), ft = N(r.tutor), ins = N(r.ins);
   const base = part ? Math.round(fb * days / 30) : fb, tutor = part ? Math.round(ft * days / 30) : ft;
-  const labor = r.labor === "" ? Math.round(ins * 0.025 * days / 30) : N(r.labor);
+  const labor = r.labor === "" ? (Math.round(ins * 0.115 * 0.2 * days / 30) + Math.round(ins * 0.01 * 0.2 * days / 30)) : N(r.labor);
   const health = r.health === "" ? Math.round(ins * 0.0517 * 0.3) * (1 + Math.min(3, N(r.dep))) : N(r.health);
   const lvRate = r.lvRate === "" ? Math.round(fb / 30) : N(r.lvRate);
   const skRate = r.skRate === "" ? Math.round(fb / 60) : N(r.skRate);
